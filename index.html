@@ -226,13 +226,15 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:99px;padd
     <div class="kpi"><b id="k-sets">0</b><small>séries faites</small></div>
     <div class="kpi"><b id="k-wat">0</b><small>jours eau ok</small></div>
   </div>
-  <div class="sec"><span>le programme, jour par jour</span><span class="anno">touche un jour pour le détail</span></div>
-  <div id="wdays"></div>
-  <div class="sec"><span>progression</span></div>
+  <div class="subs" id="subs" role="tablist"><button data-s="prog" aria-pressed="true">programme</button><button data-s="evo">progression</button><button data-s="hist">historique</button><button data-s="set">réglages</button></div>
+  <div data-sub="prog"><div class="sec"><span>jour par jour</span><span class="anno">touche un jour pour le détail</span></div>
+  <div id="wdays"></div></div>
+  <div data-sub="evo" hidden><div class="sec"><span>choisis un exercice</span></div>
   <div class="panel" style="margin-top:0"><select id="exsel" aria-label="Exercice"></select><div id="chart"></div><div class="prog" id="prog"></div><p class="goalline" id="goalline"></p></div>
-  <div class="sec"><span>historique</span></div>
-  <div class="panel" style="margin-top:0"><ul class="log hist" id="hist"></ul></div>
-  <div class="sec"><span>réglages</span></div>
+</div>
+  <div data-sub="hist" hidden><div class="sec"><span>tes 12 dernières séances</span></div>
+  <div class="panel" style="margin-top:0"><ul class="log hist" id="hist"></ul></div></div>
+  <div data-sub="set" hidden><div class="sec"><span>notifications et sauvegarde</span></div>
   <div class="panel" style="margin-top:0" id="setp">
     <h3>notifications <span class="anno" id="n-st"></span></h3>
     <p class="tipl" style="text-align:left;margin:0 0 12px" id="n-txt"></p>
@@ -246,7 +248,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:99px;padd
     <textarea id="b-txt" hidden rows="4" placeholder="colle ta sauvegarde ici" style="width:100%;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font:inherit;font-size:14px"></textarea>
     <button class="go" id="b-ok" hidden style="width:100%;margin:8px 0 0">restaurer cette sauvegarde</button>
   </div>
-  <p class="sync" id="sync" data-s="ok"><i></i><span>enregistré sur ce téléphone</span></p>
+  <p class="sync" id="sync" data-s="ok"><i></i><span>enregistré sur ce téléphone</span></p></div>
 </section>
 
 <!-- ===== TIMER (live activity) + NAV + WORD ===== -->
@@ -294,6 +296,9 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
 #ed .lm-in{padding-bottom:20px}
 #prog .kpi{background:var(--bg)}
 .panel .lm-row>*{background:var(--bg)}
+.subs{display:flex;gap:4px;margin:18px 0 4px;padding:4px;background:var(--s1);border-radius:20px;position:sticky;top:calc(6px + env(safe-area-inset-top));z-index:5}
+.subs button{flex:1;min-height:40px;border-radius:16px;font-size:13.5px;color:var(--soft);padding:0 4px;transition:background .25s,color .25s}
+.subs button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.08)}
 .inst{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:70;background:var(--ink);color:var(--bg);border-radius:24px;padding:14px 46px 14px 18px;font-size:14px;line-height:1.4;box-shadow:0 14px 40px rgb(0 0 0/.25)}
 .inst b{display:block;font-weight:500;font-size:16px}
 .inst button{position:absolute;right:8px;top:8px;width:36px;height:36px;min-height:36px;color:var(--bg);font-size:20px}
@@ -397,7 +402,7 @@ const DEF=[
 {d:"Samedi",t:"Bras + abdos",x:[["Curl haltères","4 * 8-12","1 min 30","Ta séance plaisir, mais reste strict."],["Extension triceps poulie (corde)","4 * 10-12","1 min 30","Coudes fixes, écarte la corde en bas."],["Curl à la poulie","3 * 12-15","1 min","Tension continue, serre fort en haut."],["Extension haltère au-dessus de la tête","3 * 10-12","1 min 30","Un haltère à deux mains, assis sur le banc."],["Crunch à la poulie","3 * 12-15","1 min","Monte la charge petit à petit."]]},
 {d:"Dimanche",t:"Repos",x:[]}
 ];
-const GOAL=2500,$=id=>document.getElementById(id);
+const GOALB=100,GOAL=2500,$=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const dk=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const fr=n=>String(n).replace(".",",");
@@ -540,11 +545,11 @@ function fillSel(){const cur0=$("exsel").value;const names=[...new Set([...P.fla
 function e1rm(n){let best=0,bd=null;for(const d in S.sets){const day=S.sets[d]||{};for(const i in day){const pd=P[(new Date(d+"T12:00").getDay()+6)%7];const nmx=((S.swap[d]||{})[i])||(pd&&pd.x[i]?pd.x[i][0]:null);if(nmx!==n)continue;for(const z of day[i]||[]){if(z.sk||!z.kg||!z.r)continue;const v=z.kg*(1+Math.min(z.r,12)/30);if(v>best){best=v;bd=d}}}}return best?{v:Math.round(best*2)/2,d:bd}:null}
 function prog(){
   const n=$("exsel").value,all=(S.kg[n]||[]).filter(e=>e.v>0),a=all.slice(-20),isB=n==="Développé couché barre";
-  if(!a.length){$("chart").innerHTML="";$("prog").innerHTML='<p class="empty">Pas encore de charge notée pour cet exercice. Elle s\'enregistre toute seule quand tu valides tes séries.</p>';$("goalline").innerHTML=isB?"objectif : ton poids de corps, <b>77 kg</b>.":"";return}
-  const vs=a.map(e=>e.v),hi=Math.max(...vs,isB?77:0),lo=Math.min(...vs),span=Math.max(hi-lo,5),W=320,H=150,pl=8,pr=8,pt=18,pb=22;
+  if(!a.length){$("chart").innerHTML="";$("prog").innerHTML='<p class="empty">Pas encore de charge notée pour cet exercice. Elle s\'enregistre toute seule quand tu valides tes séries.</p>';$("goalline").innerHTML=isB?"objectif : <b>"+GOALB+" kg</b>.":"";return}
+  const vs=a.map(e=>e.v),hi=Math.max(...vs,isB?GOALB:0),lo=Math.min(...vs),span=Math.max(hi-lo,5),W=320,H=150,pl=8,pr=8,pt=18,pb=22;
   const X=j=>a.length<2?W/2:pl+j*(W-pl-pr)/(a.length-1),Y=v=>pt+(1-(v-(lo-span*.15))/(span*1.3))*(H-pt-pb);
   let g="";for(let j=0;j<5;j++){const y=pt+j*(H-pt-pb)/4;g+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="2 4"/>`}
-  if(isB&&77<=lo+span*1.15){g+=`<line x1="0" x2="${W}" y1="${Y(77)}" y2="${Y(77)}" stroke="var(--red)" stroke-dasharray="4 3"/><text x="${W-4}" y="${Y(77)-5}" text-anchor="end" font-size="10" fill="var(--red)">objectif 77 kg</text>`}
+  if(isB&&GOALB<=lo+span*1.15){g+=`<line x1="0" x2="${W}" y1="${Y(GOALB)}" y2="${Y(GOALB)}" stroke="var(--red)" stroke-dasharray="4 3"/><text x="${W-4}" y="${Y(GOALB)-5}" text-anchor="end" font-size="10" fill="var(--red)">objectif ${GOALB} kg</text>`}
   const path=a.map((e,j)=>(j?"L":"M")+X(j).toFixed(1)+" "+Y(e.v).toFixed(1)).join(" ");
   g+=`<path d="${path}" fill="none" stroke="url(#g2)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
   a.forEach((e,j)=>{g+=`<circle cx="${X(j)}" cy="${Y(e.v)}" r="${j===a.length-1?4.5:3}" fill="${j===a.length-1?"var(--red)":"var(--bg)"}" stroke="${j===a.length-1?"var(--red)":"var(--ink)"}" stroke-width="1.2"/>`});
@@ -553,7 +558,7 @@ function prog(){
   $("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block;overflow:visible" aria-label="Évolution de la charge"><defs><linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#5e5ce6"/><stop offset=".5" stop-color="#bf5af2"/><stop offset="1" stop-color="#ff2d55"/></linearGradient></defs>${g}</svg>`;
   const rm=e1rm(n),rec=Math.max(...all.map(e=>e.v)),gain=Math.round((a[a.length-1].v-a[0].v)*10)/10;
   $("prog").innerHTML=`<div class="kpis" style="margin-top:14px"><div class="kpi"><b>${fr(a[a.length-1].v)}</b><small>dernière charge (kg)</small></div><div class="kpi"><b>${fr(rec)}</b><small>record (kg)</small></div><div class="kpi"><b>${rm?fr(rm.v):"—"}</b><small>1 rep max estimé (kg)</small></div></div>`;
-  $("goalline").innerHTML=(gain>0?"<b>+"+fr(gain)+" kg</b> depuis le "+f(a[0].d)+" · ":"")+(isB?"objectif : ton poids de corps, <b>77 kg</b>"+(rm&&rm.v<77?" · il te reste "+fr(Math.round((77-rm.v)*2)/2)+" kg":"")+".":"")+(rm?' <span class="anno">1RM estimé = charge * (1 + reps / 30), formule d\'Epley</span>':"");
+  $("goalline").innerHTML=(gain>0?"<b>+"+fr(gain)+" kg</b> depuis le "+f(a[0].d)+" · ":"")+(isB?"objectif : <b>"+GOALB+" kg</b>"+(rm&&rm.v<GOALB?" · il te reste "+fr(Math.round((GOALB-rm.v)*2)/2)+" kg":"")+".":"")+(rm?' <span class="anno">1RM estimé = charge * (1 + reps / 30), formule d\'Epley</span>':"");
 }
 $("exsel").addEventListener("change",prog);
 function hist(){const days=[...new Set([...Object.keys(S.sets).filter(d=>Object.values(S.sets[d]||{}).some(a=>a&&a.length)),...Object.keys(S.fin).filter(d=>S.fin[d])])].sort().reverse().slice(0,12);
@@ -780,6 +785,9 @@ $("b-exp").addEventListener("click",async()=>{const t=JSON.stringify(S);try{awai
 $("b-imp").addEventListener("click",()=>{$("b-txt").hidden=false;$("b-ok").hidden=false;$("b-txt").value="";$("b-txt").focus()});
 $("b-ok").addEventListener("click",()=>{try{const o=JSON.parse($("b-txt").value.trim());if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{}},o);P=S.prog||DEF;save();flash("restauré.");render();drawW();week();streak();$("b-txt").hidden=true;$("b-ok").hidden=true}catch(e){$("b-txt").style.borderColor="var(--red)"}});
 nState();mirror();
+function sub(v){document.querySelectorAll("[data-sub]").forEach(x=>x.hidden=x.dataset.sub!==v);document.querySelectorAll("#subs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));try{localStorage.setItem("sub",v)}catch(e){}}
+$("subs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sub(b.dataset.s);window.scrollTo({top:0,behavior:"smooth"})}});
+try{const sv=localStorage.getItem("sub");if(sv)sub(sv)}catch(e){}
 const qv=new URLSearchParams(location.search).get("v");
 render();drawW();week();streak();
 if(qv==="eau"||qv==="semaine")go(qv);
