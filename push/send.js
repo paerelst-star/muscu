@@ -24,8 +24,11 @@ const sentFile = new URL("./sent.json", import.meta.url);
 let sent = {}; try { sent = JSON.parse(fs.readFileSync(sentFile)); } catch (e) {}
 for (const k of Object.keys(sent)) if (!k.startsWith(day)) delete sent[k];
 
+// notifs ponctuelles (une seule fois)
+const ONCE = [["2026-12-13", "21:20", "test"]];
 const test = process.env.FORCE === "test";
 const due = test ? [["test", "test"]] : R.filter(([h, , , , d]) => { const [a, b] = h.split(":").map(Number), t = a * 60 + b; return (!d || d.includes(wd)) && now >= t && now < t + LATE && !sent[day + " " + h]; });
+for (const [d, h, k] of ONCE) { const [a, b] = h.split(":").map(Number), t = a * 60 + b; if (!test && d === day && now >= t && now < t + 60 && !sent[day + " " + h]) due.push([h, k]); }
 if (!due.length) { console.log("rien à envoyer", day, p.hour + ":" + p.minute); fs.writeFileSync(sentFile, JSON.stringify(sent)); process.exit(0); }
 
 webpush.setVapidDetails("mailto:seance@example.com", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
