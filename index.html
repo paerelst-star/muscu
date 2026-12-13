@@ -405,7 +405,7 @@ let S={w:{},done:{},kg:{},fin:{}};
 try{const r=JSON.parse(localStorage.getItem("muscu-app")||"null");if(r)S=Object.assign(S,r)}catch(e){}
 S.u=S.u||{};S.sets=S.sets||{};S.swap=S.swap||{};S.feel=S.feel||{};S.lstart=S.lstart||{};
 let P=S.prog||DEF;
-const save=()=>{try{localStorage.setItem("muscu-app",JSON.stringify(S))}catch(e){}if(typeof schedPush==="function")schedPush()};
+const save=()=>{try{localStorage.setItem("muscu-app",JSON.stringify(S))}catch(e){}if(typeof schedPush==="function")schedPush();if(typeof mirror==="function")mirror()};
 const nsets=s=>parseInt(s)||3;
 const rest=s=>{if(!s)return 60;const sm=s.match(/^\s*(\d+)\s*s\s*$/);if(sm)return +sm[1];const m=s.match(/(\d+)(?:-(\d+))? min(?: (\d+))?/);if(!m)return 60;let v=m[2]?(+m[1]+ +m[2])/2*60:+m[1]*60;return v+(m[3]?+m[3]:0)};
 const monday=()=>{const d=new Date(now);d.setDate(d.getDate()-TI);return d};
@@ -466,7 +466,7 @@ $("list").addEventListener("click",e=>{
   const sb=e.target.closest(".set");
   if(sb){const k=+sb.dataset.s;S.done[day]=S.done[day]||{};const st=S.done[day][i]=S.done[day][i]||[];st[k]=!st[k];
     const v=parseFloat(($("kg"+i).value||"").replace(",","."));if(!isNaN(v))setKg(i,v);save();
-    if(st[k]){unlock();if(st.filter(Boolean).length>=nsets(ex[1])){flash(["propre.","validé.","parfait.","bien joué."][i%4])}startT(rest(ex[2]),low(ex[0]))}render();return}
+    if(st[k]){unlock();haptic(1);if(st.filter(Boolean).length>=nsets(ex[1])){flash(["propre.","validé.","parfait.","bien joué."][i%4])}startT(rest(ex[2]),low(ex[0]))}render();return}
   const db=e.target.closest("[data-d]");
   if(db){const inp=$("kg"+i);let v=parseFloat((inp.value||"0").replace(",","."))||0;v=Math.max(0,Math.round((v+ +db.dataset.d)*10)/10);inp.value=fr(v);setKg(i,v)}
 });
@@ -476,7 +476,7 @@ $("finish").addEventListener("click",()=>{const day=dk(dateOf(cur));S.fin[day]=!
 /* timer */
 let tEnd=0,tTot=1,tInt=null,ac=null;
 function unlock(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
-function beep(){try{if(!ac)return;[0,.22,.44].forEach(o=>{const g=ac.createGain(),os=ac.createOscillator();os.frequency.value=988;os.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.22,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+o+.18);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+.18)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([180,90,180])}catch(e){}}
+function beep(){try{if(!ac)return;[0,.22,.44].forEach(o=>{const g=ac.createGain(),os=ac.createOscillator();os.frequency.value=988;os.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.22,ac.currentTime+o);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+o+.18);os.start(ac.currentTime+o);os.stop(ac.currentTime+o+.18)})}catch(e){}haptic(3);}
 function startT(sec,name){tTot=sec;tEnd=Date.now()+sec*1000;$("lname").textContent=name;$("live").classList.add("show");clearInterval(tInt);tick();tInt=setInterval(tick,250)}
 function tick(){const ms=Math.max(0,tEnd-Date.now()),left=Math.ceil(ms/1000);$("ltime").textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");$("lbar").style.width=(100-ms/(tTot*1000)*100)+"%";
   if(ms<=0){clearInterval(tInt);$("ltime").textContent="go";beep();flash("go.");setTimeout(()=>$("live").classList.remove("show"),2500)}}
@@ -676,7 +676,7 @@ function logSet(ok){const d=lday(),p=pos();if(!p)return;const{i,k}=p,f=info(P[L.
   S.sets[d]=S.sets[d]||{};const a=S.sets[d][i]=S.sets[d][i]||[];a.push({r:L.cur.r,kg:kd==="kg"?L.cur.kg:0,ok});
   S.done[d]=S.done[d]||{};(S.done[d][i]=S.done[d][i]||[])[k]=true;
   if(kd==="kg"){const name=nm(i),real=a.filter(z=>!z.sk);const v=Math.max(...real.map(z=>z.kg));const full=real.length>=f.n&&real.every(z=>z.ok&&z.r>=(f.max||f.min));const h=S.kg[name]=(S.kg[name]||[]).filter(z=>z.d!==d);h.push({d,v,full});h.sort((x,y)=>x.d<y.d?-1:1)}
-  save();try{navigator.vibrate&&navigator.vibrate(ok?40:[60,60,60])}catch(e){}
+  save();haptic(ok?1:2);
   return{i,k,f,last:a.length>=f.n}}
 function afterSet(r){const x=P[L.di].x;const end=!pos();
   if(r.last)flash(end?"terminé.":["propre.","validé.","parfait.","bien joué."][r.i%4]);
@@ -752,6 +752,10 @@ document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target
 
 
 /* ===== APPLI INSTALLÉE ===== */
+function mirror(){try{if(!("caches" in window))return;const w={},f={};for(let k=0;k<3;k++){const d=new Date();d.setDate(d.getDate()-k);const key=dk(d);w[key]=wt2(key);f[key]=!!S.fin[key]}
+  const pr=P.map(p=>({t:p.t,first:p.x[0]?p.x[0][0]+" "+p.x[0][1]:""}));caches.open("seance-state").then(c=>c.put("state.json",new Response(JSON.stringify({w,f,pr,at:Date.now()}),{headers:{"content-type":"application/json"}}))).catch(()=>{})}catch(e){}}
+const hapEl=(()=>{try{const l=document.createElement("label");l.style.cssText="position:fixed;left:-99px;top:0;opacity:0;pointer-events:none";l.setAttribute("aria-hidden","true");const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);return l}catch(e){return null}})();
+function haptic(n){try{if(navigator.vibrate&&navigator.vibrate(n>1?[160,80,160]:40))return}catch(e){}if(!hapEl)return;for(let k=0;k<(n||1);k++)setTimeout(()=>{try{hapEl.click()}catch(e){}},k*140)}
 const VAPID="BNEm8IPQxPv4ig80A9WR3kOFpxus2BjtOHxVVbzkHPIFoG2sp2f3b7mmS61FCHY1YUbkyG25J5MJMQPZKNwV7ak";
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
@@ -774,7 +778,7 @@ $("n-copy").addEventListener("click",async()=>{const t="SEANCE-NOTIF "+JSON.stri
 $("b-exp").addEventListener("click",async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);$("b-exp").textContent="copié ✓"}catch(e){$("b-txt").hidden=false;$("b-txt").value=t;$("b-txt").select()}});
 $("b-imp").addEventListener("click",()=>{$("b-txt").hidden=false;$("b-ok").hidden=false;$("b-txt").value="";$("b-txt").focus()});
 $("b-ok").addEventListener("click",()=>{try{const o=JSON.parse($("b-txt").value.trim());if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{}},o);P=S.prog||DEF;save();flash("restauré.");render();drawW();week();streak();$("b-txt").hidden=true;$("b-ok").hidden=true}catch(e){$("b-txt").style.borderColor="var(--red)"}});
-nState();
+nState();mirror();
 const qv=new URLSearchParams(location.search).get("v");
 render();drawW();week();streak();
 if(qv==="eau"||qv==="semaine")go(qv);
