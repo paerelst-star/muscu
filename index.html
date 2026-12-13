@@ -361,6 +361,10 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg)}
 .rv .nx{margin-top:26px;font-size:14px;color:var(--soft)}
 .rv .nx b{display:block;font-weight:400;font-size:22px;color:var(--ink);margin-top:4px;letter-spacing:-.05em}
 .rv .lm-row{width:100%;margin-top:26px}
+.sl{list-style:none;padding:0;margin:22px 0 0;text-align:left}
+.sl li{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px dashed var(--line);color:var(--ink);font-size:15px}
+.sl li b{font-weight:400}
+.sl li span{color:var(--red);font-size:13px;white-space:nowrap}
 .sum h2{font-size:clamp(38px,11vw,50px)}
 .sum .kpis{margin-top:22px;text-align:left}
 .sum .kpis .kpi b{font-size:28px}
@@ -461,6 +465,7 @@ ${demo(e[0])}
 <span class="last">${lk?"dernière fois "+fr(lk.v)+" kg"+(lk.full?'<br><span class="up">→ tente +"+fr(stepOf(e))+" kg</span>':""):"première fois"}</span></div></article>`}).join("");
   const dn2=p.x.reduce((a,e,i)=>a+Math.min((dn[i]||[]).filter(Boolean).length,nsets(e[1])),0);
   setDial(tot?dn2/tot:0);
+  {const dd=dk(dateOf(cur)),sl=strFor(cur,dd);if(sl.length)$("list").insertAdjacentHTML("beforeend",`<article class="ex scard${(S.stretch||{})[dd]?" full":""}"><div class="idx">après la dernière série</div><div class="top"><h3>étirements de fin</h3><span class="sr">≈ ${Math.ceil(sl.reduce((a,z)=>a+z[2]*(z[3]?2:1)+5,0)/60)} min</span></div><p class="tip">Juste après la séance, muscles encore chauds : 20 à 40 s par étirement, doux, sans douleur. Pas avant la séance, là on s'échauffe. Le mode séance te les lance tout seul à la fin.</p><ul class="sl" style="margin-top:10px">${sl.map(z=>`<li><b>${esc(z[0])}</b><span>${z[2]} s${z[3]?" par côté":""}</span></li>`).join("")}</ul></article>`)}
   const f=$("finish");f.classList.toggle("did",!!S.fin[day]);f.textContent=S.fin[day]?"séance validée ✓":"terminer la séance";
   daysBar();
 }
@@ -532,7 +537,7 @@ function week(){
   let ses=0,sets=0,wat=0,h="";
   P.forEach((p,i)=>{const d=dateOf(i),k=dk(d),dn=S.done[k]||{};const s=Object.values(dn).reduce((a,x)=>a+(x||[]).filter(Boolean).length,0);sets+=s;if(S.fin[k])ses++;if(wt2(k)>=2000)wat++;
     const st=p.x.length?(S.fin[k]?"fait":s?s+" séries":d>now?"à venir":"—"):"off";
-    const body=(p.x.length?`<ol>${p.x.map(e=>`<li><div><b>${esc(low(e[0]))}</b><p>${esc(e[3]||"")}</p>${demo(e[0])}</div><span>${esc(e[1])}<small>${esc(e[2])}</small></span></li>`).join("")}</ol><button class="go" data-go="${i}">ouvrir cette séance</button>`:`<p class="offt">Repos complet. Marche ou vélo tranquille si tu veux, et dors bien.</p>`)+`<button class="go ghost" data-ed="${i}">modifier ce jour</button>`;
+    const body=(p.x.length?`<ol>${p.x.map(e=>`<li><div><b>${esc(low(e[0]))}</b><p>${esc(e[3]||"")}</p>${demo(e[0])}</div><span>${esc(e[1])}<small>${esc(e[2])}</small></span></li>`).join("")}</ol>${(()=>{const sl=strFor(i,dk(dateOf(i)));return sl.length?`<p class="offt" style="padding:4px 0 14px;margin:0 18px;border-top:1px dashed var(--line);padding-top:12px"><span class="anno">étirements de fin</span><br>${sl.map(z=>esc(z[0])).join(" · ")}</p>`:""})()}<button class="go" data-go="${i}">ouvrir cette séance</button>`:`<p class="offt">Repos complet. Marche ou vélo tranquille si tu veux, et dors bien.</p>`)+`<button class="go ghost" data-ed="${i}">modifier ce jour</button>`;
     h+=`<details class="wd${S.fin[k]?" ok":""}${i===TI?" td":""}"${i===TI?" open":""}><summary><span class="dn">${low(p.d.slice(0,3))}<b>${d.getDate()}</b></span><span class="t">${esc(low(p.t))}<small>${p.x.length?p.x.length+" exos · ≈ "+dur(p)+" min":"récupération"}</small></span><em>${st}</em><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>${p.x.length?`<span class="pv">${p.x.map(e=>esc(low(e[0]))+" <span class=anno>"+esc(e[1])+"</span>").join("<br>")}</span>`:""}</summary>${body}</details>`});
   $("k-ses").textContent=ses;$("k-sets").textContent=sets;$("k-wat").textContent=wat+"/7";
   const open=[...document.querySelectorAll(".wd")].map(x=>x.open);
@@ -639,19 +644,20 @@ function pos(){const x=P[L.di].x;for(let i=0;i<x.length;i++){if(logs(i).length<i
 function totals(){const x=P[L.di].x;let t=0,d=0;x.forEach((e,i)=>{t+=info(e).n;d+=Math.min(logs(i).length,info(e).n)});return{t,d}}
 function defKg(i){if(L.adj[i]!=null)return L.adj[i];const lg=logs(i).filter(z=>!z.sk);if(lg.length)return lg[lg.length-1].kg;const lk=lastKg(nm(i),lday());if(lk)return lk.full?lk.v+stepOf(P[L.di].x[i]):lk.v;return /^Développé couché barre$/.test(nm(i))?40:0}
 function defReps(i){const f=info(P[L.di].x[i]);const lg=logs(i).filter(z=>!z.sk);if(f.unit==="s")return f.min;if(f.max)return f.max;return lg.length?lg[lg.length-1].r:10}
-function openLive(di){L={on:true,day:null,di,rest:null,fail:null,sum:false,warm:{},adj:{},extra:0,cur:{}};const d=lday();if(!S.lstart[d]){S.lstart[d]=Date.now();save()}
+function openLive(di){L={on:true,day:null,di,rest:null,fail:null,sum:false,str:null,warm:{},adj:{},extra:0,cur:{}};const d=lday();if(!S.lstart[d]){S.lstart[d]=Date.now();save()}
   $("lm").classList.add("show");document.body.style.overflow="hidden";unlock();
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}
   clearInterval(elT);elT=setInterval(()=>{const el=$("lmel");if(el)el.textContent=elapsed()},1000);
-  if(!pos())L.sum=true;lmRender()}
-function closeLive(){L.on=false;$("lm").classList.remove("show");document.body.style.overflow="";clearInterval(elT);clearInterval(L.rt);closeSheet();try{wl&&wl.release()}catch(e){}render();week()}
+  if(!pos())endPhase();lmRender()}
+function closeLive(){clearInterval(L.st);L.on=false;$("lm").classList.remove("show");document.body.style.overflow="";clearInterval(elT);clearInterval(L.rt);closeSheet();try{wl&&wl.release()}catch(e){}render();week()}
 const elapsed=()=>{const ms=Date.now()-(S.lstart[lday()]||Date.now()),m=Math.floor(ms/60000);return(m>=60?Math.floor(m/60)+" h ":"")+String(m%60).padStart(m>=60?2:1,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")};
 const top=(lbl)=>{const t=totals();return`<div class="lm-top"><button data-a="close" aria-label="Fermer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span><b id="lmel">${elapsed()}</b></span><span>${lbl}</span></div><div class="lm-bar"><i style="width:${t.t?t.d/t.t*100:0}%"></i></div>`};
 function lmRender(){
   const box=$("lmin"),x=P[L.di].x;
   if(L.sum)return sumView(box);
+  if(L.str)return strView(box);
   if(L.rest)return restView(box);
-  const p=pos();if(!p){L.sum=true;return sumView(box)}
+  const p=pos();if(!p){endPhase();return L.str?strView(box):sumView(box)}
   const i=p.i,k=p.k,e=x[i],f=info(e),name=nm(i),kd=kind(name);
   if(i===0&&k===0&&kd==="kg"&&!L.warm[i]&&defKg(i)>=30)return warmView(box,i);
   if(L.cur.i!==i||L.cur.k!==k)L.cur={i,k,kg:defKg(i),r:defReps(i)};
@@ -686,7 +692,7 @@ function logSet(ok){const d=lday(),p=pos();if(!p)return;const{i,k}=p,f=info(P[L.
   return{i,k,f,last:a.length>=f.n}}
 function afterSet(r){const x=P[L.di].x;const end=!pos();
   if(r.last)flash(end?"terminé.":["propre.","validé.","parfait.","bien joué."][r.i%4]);
-  if(end){L.sum=true;lmRender();return}
+  if(end){endPhase();lmRender();return}
   L.rest={tot:rest(x[r.i][2])+L.extra,end:0};L.rest.end=Date.now()+L.rest.tot*1000;L.extra=0;
   clearInterval(L.rt);L.rt=setInterval(rtick,250);lmRender()}
 function restView(box){const p=pos(),x=P[L.di].x,e=x[p.i],name=nm(p.i),f=info(e),kd=kind(name);
@@ -729,6 +735,7 @@ function sumView(box){const d=lday(),x=P[L.di].x;let sets=0,reps=0,vol=0,ko=0;co
 <div class="kpis"><div class="kpi k"><b>${elapsed().split(":")[0]}<small style="display:inline;font-size:14px"> min</small></b><small>durée</small></div><div class="kpi"><b>${sets}</b><small>séries · ${reps} reps</small></div><div class="kpi"><b>${vol>=1000?fr((vol/1000).toFixed(1))+" t":Math.round(vol)+" kg"}</b><small>volume soulevé</small></div></div>
 <div class="h">la prochaine fois</div><ul>${lines.join("")||'<li><div>aucune série notée</div><span></span></li>'}</ul>
 ${ko?`<p class="tipl" style="text-align:left;margin-left:0">${ko} série${ko>1?"s":""} ratée${ko>1?"s":""} : normal en progressant. Dors bien et mange assez de protéines ce soir, c'est là que tu récupères.</p>`:""}
+${strFor(L.di,d).length?`<div class="h">étirements</div><div class="lm-row" style="margin-top:8px"><button data-a="sredo">${S.stretch[d]?"faits ✓ · les refaire":"pas faits · les faire maintenant"}</button></div>`:""}
 <div class="h">ressenti</div><div class="feel">${["facile","bien","dur"].map(fz=>`<button data-a="feel" data-f="${fz}" aria-pressed="${feel===fz}">${fz}</button>`).join("")}</div>
 ${feel==="facile"?'<p class="tipl" style="text-align:left;margin-left:0">Facile : la prochaine fois, monte la charge même là où tu as raté une rep.</p>':feel==="dur"?'<p class="tipl" style="text-align:left;margin-left:0">Dur : garde les mêmes charges la prochaine fois et vise une nuit de 8 h.</p>':""}
 <button class="big" data-a="finish">${S.fin[d]?"séance validée ✓":"valider la séance"}</button>
@@ -745,8 +752,51 @@ $("lmin").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!
   if(a==="skip"){clearInterval(L.rt);L.rest=null;return lmRender()}
   if(a==="feel"){S.feel[lday()]=b.dataset.f;save();return lmRender()}
   if(a==="finish"){const d=lday();if(!S.fin[d]){S.fin[d]=true;save();streak();flash("séance validée.")}setTimeout(closeLive,700);return}
+  if(a==="sredo"){L.sum=false;L.str={i:-1};return lmRender()}
   if(a==="back"){const d=lday(),x=P[L.di].x;for(let i=x.length-1;i>=0;i--){const lg=(S.sets[d]||{})[i];if(lg&&lg.length){lg.pop();if(S.done[d]&&S.done[d][i])S.done[d][i].length=lg.length;save();break}}L.sum=false;L.cur={};return lmRender()}
 });
+
+/* ===== ÉTIREMENTS ===== */
+const STR={
+ pecs:["pecs à la porte","Avant-bras contre le cadre de porte, coude à hauteur d'épaule. Avance doucement le buste jusqu'à sentir l'étirement dans le pec.",30,true],
+ epaule:["épaule croisée","Ramène le bras tendu contre ta poitrine avec l'autre main. Épaule basse, pas haussée.",30,true],
+ triceps:["triceps derrière la tête","Main dans le dos entre les omoplates, l'autre main tire doucement le coude vers l'arrière.",30,true],
+ dorsal:["posture de l'enfant","À genoux, fesses sur les talons, bras tendus loin devant, front au sol. Respire dans le dos.",40,false],
+ biceps:["biceps au mur","Paume à plat contre le mur, bras tendu derrière toi. Tourne lentement le buste à l'opposé.",30,true],
+ avantbras:["avant-bras","Bras tendu devant, paume vers le haut, tire doucement les doigts vers le bas avec l'autre main.",20,true],
+ dos:["genoux poitrine","Allongé sur le dos, ramène les deux genoux contre la poitrine et relâche le bas du dos.",40,false],
+ abdos:["cobra","À plat ventre, mains sous les épaules, pousse le buste vers le haut, bassin au sol, sans forcer sur le bas du dos.",30,false],
+ quadri:["quadriceps debout","Debout, attrape ton pied et ramène le talon vers la fesse, genoux serrés, bassin en avant.",30,true],
+ ischios:["ischios sur le banc","Talon posé sur le banc, jambe tendue, dos droit. Penche-toi en avant depuis les hanches.",30,true],
+ fessiers:["fessiers en 4","Allongé, croise une cheville sur le genou opposé et tire la cuisse vers toi.",30,true],
+ hanche:["fléchisseur de hanche","En fente, genou arrière au sol, pousse le bassin vers l'avant en gardant le buste droit.",30,true],
+ mollets:["mollets au mur","Mains au mur, une jambe tendue derrière, talon au sol. Penche-toi vers le mur.",30,true]};
+const SMAP=[[/couché|pompes|écartés|dips|incliné/i,["pecs","epaule"]],[/triceps|barre au front|extension/i,["triceps"]],[/épaules|élévations|face pull|oiseau/i,["epaule"]],[/tirage|rowing|traction/i,["dorsal","biceps"]],[/curl/i,["biceps","avantbras"]],[/squat|fentes/i,["quadri","fessiers","hanche"]],[/roumain|soulevé|pont fessier|good morning/i,["ischios","dos"]],[/mollets/i,["mollets"]],[/crunch|relevés|gainage|abdo/i,["abdos","dos"]]];
+function strFor(di,day){const names=P[di].x.map((e,i)=>((S.swap[day]||{})[i])||e[0]);const ks=[];SMAP.forEach(([re,k])=>{if(names.some(n=>re.test(n)))k.forEach(x=>{if(!ks.includes(x))ks.push(x)})});return ks.slice(0,6).map(k=>STR[k])}
+S.stretch=S.stretch||{};
+function endPhase(){const d=lday();if(!S.stretch[d]&&strFor(L.di,d).length){L.str={i:-1}}else L.sum=true}
+function strView(box){const d=lday(),list=strFor(L.di,d),st=L.str;
+  if(st.i<0){box.innerHTML=top("étirements")+`<div class="lm-body" style="justify-content:flex-start;padding-top:30px"><div class="anno">dernière étape</div><h2>étirements.</h2>
+<p class="tipl" style="margin-top:12px">Maintenant, tant que les muscles sont chauds. Doux, sans douleur, en respirant lentement. ${list.length} étirements · environ ${Math.ceil(list.reduce((a,z)=>a+z[2]*(z[3]?2:1)+5,0)/60)} min.</p>
+<ul class="sl">${list.map(z=>`<li><b>${esc(z[0])}</b><span>${z[2]} s${z[3]?" par côté":""}</span></li>`).join("")}</ul>
+<button class="big" data-a="sgo">c'est parti</button><div class="lm-row"><button data-a="sskip">passer les étirements</button></div></div>`;return}
+  const z=list[st.i];if(!z){S.stretch[d]=true;save();L.str=null;L.sum=true;flash("détendu.");return sumView(box)}
+  const side=z[3]?(st.side?"côté droit":"côté gauche"):"";
+  box.innerHTML=top(`étirement ${st.i+1}/${list.length}`)+`<div class="rv"><div class="anno">${side||"tout le corps"}</div><h2 style="font-size:clamp(30px,9vw,40px);margin:8px 0 18px">${esc(z[0])}</h2>
+<div class="dl"><svg viewBox="0 0 200 200" id="rvd">${ticks()}<circle cx="100" cy="100" r="68" fill="none" stroke="var(--line)" stroke-dasharray="2 5"/></svg><div><b id="rvt">${st.prep?"prêt":z[2]}</b><small id="rvs">${st.prep?"en place…":"secondes"}</small></div></div>
+<p class="tipl" style="margin-top:20px">${esc(z[1])}</p>
+<div class="lm-row" style="width:100%"><button data-a="sprev">précédent</button><button data-a="snext" style="background:var(--ink);color:var(--bg)">suivant</button></div></div>`;stick()}
+function ticks(){let t="";for(let j=0;j<60;j++){const a=j/60*Math.PI*2-Math.PI/2;t+=`<line data-j="${j}" x1="${100+Math.cos(a)*(j%5?84:80)}" y1="${100+Math.sin(a)*(j%5?84:80)}" x2="${100+Math.cos(a)*93}" y2="${100+Math.sin(a)*93}" stroke="var(--line)" stroke-width="${j%5?1.2:1.6}" stroke-linecap="round"/>`}return t}
+function sStart(i,side){const list=strFor(L.di,lday());L.str={i,side:side||0,prep:true,end:Date.now()+4000};clearInterval(L.st);L.st=setInterval(stick,250);lmRender()}
+function stick(){const st=L.str;if(!st||st.i<0)return;const z=strFor(L.di,lday())[st.i];if(!z)return;const ms=st.end-Date.now(),el=$("rvt");
+  if(st.prep){if(el)el.textContent=Math.max(1,Math.ceil(ms/1000));if(ms<=0){st.prep=false;st.tot=z[2];st.end=Date.now()+z[2]*1000;haptic(1);const s2=$("rvs");if(s2)s2.textContent="secondes"}return}
+  const left=Math.max(0,Math.ceil(ms/1000));if(el)el.textContent=left;const lit=Math.round((1-ms/(st.tot*1000))*60);document.querySelectorAll("#rvd line").forEach(l=>l.style.stroke=+l.dataset.j<lit?"var(--red)":"var(--line)");
+  if(ms<=0){beep();if(z[3]&&!st.side){flash("autre côté.");sStart(st.i,1)}else{sStart(st.i+1,0)}}}
+$("lmin").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b||!L.str)return;const a=b.dataset.a,d=lday();
+  if(a==="sgo")return sStart(0,0);
+  if(a==="sskip"){clearInterval(L.st);L.str=null;L.sum=true;return lmRender()}
+  if(a==="snext"){const z=strFor(L.di,d)[L.str.i];if(z&&z[3]&&!L.str.side&&!L.str.prep)return sStart(L.str.i,1);return sStart(L.str.i+1,0)}
+  if(a==="sprev")return sStart(Math.max(0,L.str.i-1),0)});
 function startLabel(){const d=dk(dateOf(cur)),x=P[cur].x;S.sets[d]=S.sets[d]||{};const btn=$("start");if(!x.length){btn.hidden=true;return}btn.hidden=false;
   const any=Object.values(S.sets[d]).some(a=>a&&a.length),t=x.reduce((a,e)=>a+info(e).n,0),dn=x.reduce((a,e,i)=>a+Math.min(((S.sets[d]||{})[i]||[]).length,info(e).n),0);
   $("startt").textContent=S.fin[d]?"revoir le bilan":dn>=t?"voir le bilan":any?`reprendre · ${dn}/${t} séries`:"lancer la séance"}
