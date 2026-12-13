@@ -252,7 +252,8 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:99px;padd
 <!-- ===== TIMER (live activity) + NAV + WORD ===== -->
 <style>
 .live{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));width:min(92vw,440px);transform:translate(-50%,calc(100% + 120px));background:#1c1c1e;color:#fff;border-radius:42px;padding:16px 18px 18px;box-shadow:0 24px 60px rgb(0 0 0/.35);transition:transform .55s cubic-bezier(.2,1.25,.35,1);z-index:20}
-.live.show{transform:translate(-50%,0)}
+.live.show{transform:translate(-50%,0);visibility:visible;transition:transform .55s cubic-bezier(.2,1.25,.35,1),visibility 0s}
+.live{visibility:hidden;transition:transform .55s cubic-bezier(.2,1.25,.35,1),visibility 0s .55s}
 .live .r1{display:flex;align-items:center;gap:12px}
 .live .ic{width:42px;height:42px;border-radius:13px;background:#fff;color:#000;display:grid;place-items:center;flex:none}
 .live .ic svg{width:22px;height:22px}
