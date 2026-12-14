@@ -1127,7 +1127,8 @@ function rRender(){
   let m;
   if(!t.kcal)m="Prends ton assiette en photo avant de manger. L'IA estime les calories et les protéines.";
   else if(pl<=0&&kl<=150)m="Objectifs atteints aujourd'hui. Parfait pour construire du muscle.";
-  else if(pl>45){const n=h<14?3:h<19?2:1,per=Math.ceil(pl/n/5)*5;m=`Il te reste ${R1(pl)} g de protéines. Vise environ ${per} g ${n>1?"à chacun de tes "+n+" prochains repas":"à ton prochain repas"} : 150 g de poulet ou de steak en donnent environ 35 g.`}
+  else if(pl>45&&h>=18)m=`Il te reste ${R1(pl)} g de protéines : tu n'atteindras pas tout ce soir, et ce n'est pas grave. Après ta séance, vise 30 à 40 g : un skyr ou un fromage blanc 0 % (200 g) + 3 œufs, ou un shaker de whey.`;
+  else if(pl>45){const n=h<14?3:2,per=Math.ceil(pl/n/5)*5;m=`Il te reste ${R1(pl)} g de protéines. Vise environ ${per} g ${n>1?"à chacun de tes "+n+" prochains repas":"à ton prochain repas"} : 150 g de poulet ou de steak en donnent environ 35 g.`}
   else if(pl>0)m=`Il te reste ${R1(pl)} g de protéines : un fromage blanc (200 g) ou 3 œufs, et c'est bon.`;
   else m=`Protéines OK. Il te reste ${R1(kl)} kcal${h>=21?" : une collation avant de dormir":""}.`;
   $("rmsg").textContent=m;
