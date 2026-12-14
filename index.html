@@ -413,7 +413,7 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
 .exm .bpair{height:68px;flex:none}
 .exm span{font-size:12.5px;color:var(--soft);line-height:1.35}
 .lmb{height:84px;margin:10px 0 0;display:flex;align-items:center;gap:12px}
-.lmb span{font-size:12.5px;opacity:.7;line-height:1.35}.lmb .bpair{height:84px;flex:none}.lmb.wb{height:150px}.lmb.wb .bpair{height:150px}
+.lmb span{font-size:12.5px;opacity:.7;line-height:1.35}.lmb .bpair{height:84px;flex:none}.lmb.wb{height:190px;justify-content:center;margin-top:16px}.lmb.wb .bpair{height:190px}
 #lvfig{height:230px}
 .lvleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--soft);margin:12px 0 16px}
 .lvleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
@@ -777,7 +777,7 @@ function bodyFor(names,big){const p=new Set(),s=new Set();names.forEach(n=>{cons
   const short=h=>MI[h][0].replace(/ \(.*\)/,"");
   if(names.length>1){const gp=[...new Set([...p].map(h=>MI[h][1]))],gs=[...new Set([...s].map(h=>MI[h][1]))].filter(x=>!gp.includes(x));
     return{p,s,html:bodyPair(k=>p.has(k)?"var(--red)":s.has(k)?"var(--red2)":"var(--bm)",big),label:gp.map(k=>MUS[k]).join(" · ")+(gs.length?`<span style="opacity:.55"> · ${gs.map(k=>MUS[k]).join(" · ")}</span>`:"")+`<br><span style="opacity:.55;font-size:11.5px">touche un muscle pour sa fiche</span>`}}
-  return{p,s,html:bodyPair(k=>p.has(k)?"var(--red)":s.has(k)?"var(--red2)":"var(--bm)",big),label:[...p].map(short).join(" · ")+(s.size?`<span style="opacity:.55"> · ${[...s].map(short).join(" · ")}</span>`:"")}}
+  return{p,s,html:bodyPair(k=>p.has(k)?"var(--red)":s.has(k)?"var(--red2)":"var(--bm)",big),label:[...p].map(short).join(" · ")}}
 const LV=[[0,"repos","var(--bm)"],[1,"léger","#f5b942"],[6,"correct","#4da3ff"],[10,"optimal","#30c46c"],[21,"beaucoup","#a970ff"]];
 function lvOf(v){let r=LV[0];for(const l of LV)if(v>=l[0]&&(v>0||l[0]===0))r=l;return r}
 function weekHeads(){const v={};Object.keys(MI).forEach(k=>v[k]=0);const g={};Object.keys(MUS).forEach(k=>g[k]=0);
@@ -1040,7 +1040,7 @@ function lmRender(){
   const unitL=f.unit==="s"?"secondes":"reps";
   box.innerHTML=top(`exo <b>${i+1}</b>/${x.length}`)+`<div class="lm-body">
 <div class="anno">${String(i+1).padStart(2,"0")} / ${String(x.length).padStart(2,"0")}${name!==e[0]?" · remplacement":""}</div>
-<h2>${esc(low(name))}</h2>${(()=>{const b=bodyFor([name]);return`<div class="lmb">${b.html}<span>${b.label}</span></div>`})()}
+<h2>${esc(low(name))}</h2>${(()=>{const b=bodyFor([name],true);return`<div class="lmb wb">${b.html}</div><p class="sbl" style="margin-top:6px">${b.label}</p>`})()}
 <div class="dims"><span class="dim anno">${circ?"circuit · tour":"série"} ${k+1} sur ${f.n}</span><span class="dim anno">objectif ${tgt}${/bras|jambe/.test(e[1])?" / "+e[1].split("/")[1].trim():""}</span></div>
 <div class="lm-dots">${dots}</div>
 <div class="ins">${kd==="kg"?`<div class="in"><small>charge</small><div class="row"><button data-a="kg" data-d="${-stepOf(e)}" aria-label="Moins">−</button><b>${fr(L.cur.kg)}</b><button data-a="kg" data-d="${stepOf(e)}" aria-label="Plus">+</button></div><div class="plate">${isBar(name)?plates(L.cur.kg):"kg"}</div></div>`:""}
@@ -1053,7 +1053,7 @@ ${kd==="sec"?`<button class="big" data-a="wgo">go · ${L.cur.r} s</button><div c
 function warmView(box,i){const w=defKg(i),a=Math.max(20,Math.round(w*.5/2.5)*2.5),b=Math.max(20,Math.round(w*.75/2.5)*2.5);
   box.innerHTML=top("échauffement")+`<div class="lm-body"><div class="anno">avant de charger</div><h2>échauffement.</h2>
 <p class="tipl" style="margin-top:14px"><b style="color:var(--ink);font-weight:400">${esc(low(nm(i)))}</b> : ta première vraie série est à ${fr(w)} kg. Deux séries légères avant, pour préparer les articulations et répéter le bon geste.</p>
-${(()=>{const b=bodyFor([nm(i)]);return`<div class="lmb wb" style="justify-content:center">${b.html}<span>${b.label}</span></div>`})()}
+${(()=>{const b=bodyFor([nm(i)],true);return`<div class="lmb wb">${b.html}</div><p class="sbl" style="margin-top:6px">${b.label}</p>`})()}
 ${techBlock(nm(i),true)}
 <div style="text-align:center;margin-top:8px">${demo(nm(i))}</div>
 <div class="ins" style="margin-top:26px"><div class="in"><small>série 1</small><div class="row" style="justify-content:center"><b>10 * ${fr(a)}</b></div><div class="plate">${isBar(nm(i))?plates(a):"kg"}</div></div><div class="in"><small>série 2</small><div class="row" style="justify-content:center"><b>5 * ${fr(b)}</b></div><div class="plate">${isBar(nm(i))?plates(b):"kg"}</div></div></div>
