@@ -633,14 +633,14 @@ $("lplus").addEventListener("click",()=>{tEnd+=15000;tTot+=15});
 $("lskip").addEventListener("click",()=>{clearInterval(tInt);$("live").classList.remove("show")});
 
 /* eau : sphère de points */
-const PL_LUI=[["07:45",500,"au réveil","un grand verre avant le café"],["10:30",250,"pendant les cours","une gourde sur la table aide"],["12:30",500,"au déjeuner",""],["15:30",250,"l'après-midi","le creux où on oublie"],["17:30",250,"avant la séance","1 h avant, pas juste avant"],["19:00",500,"pendant la séance","petites gorgées entre les séries"],["20:30",250,"au dîner","puis on lève le pied pour bien dormir"]];
+const PL_LUI=[["07:45",500,"au réveil","un grand verre avant le café"],["10:30",250,"pendant les cours","une gourde sur la table aide"],["12:15",500,"au déjeuner",""],["15:30",250,"l'après-midi","le creux où on oublie"],["17:30",250,"fin d'après-midi",""],["19:30",250,"au dîner","1 h 30 avant la séance : le bon timing"],["21:00",500,"pendant la séance","petites gorgées entre les séries"]];
 const PL=WHO==="elle"?PL_ELLE:PL_LUI;
 const hm=s=>{const[a,b]=s.split(":");return +a*60+ +b};
 function planDone(){return new Set((S.w[TD]||[]).filter(e=>e.s!=null).map(e=>e.s))}
 function plx(){const w=S.wake;if(!w)return PL;const sh=hm(w)-hm(PL[0][0]);const f=t=>{let v=hm(t)+sh;v=Math.max(0,Math.min(23*60+59,v));return String(Math.floor(v/60)).padStart(2,"0")+":"+String(v%60).padStart(2,"0")};return PL.map(p=>[f(p[0]),...p.slice(1)])}
 function drawPlan(){const PL=plx();const done=planDone(),m=now.getHours()*60+now.getMinutes(),cur=new Date().getHours()*60+new Date().getMinutes();
   let nx=PL.findIndex((p,i)=>!done.has(i)&&hm(p[0])+90>=cur);if(nx<0)nx=PL.findIndex((p,i)=>!done.has(i));
-  const off=TI===6&&WHO!=="elle",lab=(p,i)=>off&&i===4?["fin d'après-midi",""]:off&&i===5?["en soirée","jour off, mais on boit quand même"]:[p[2],p[3]];
+  const off=TI===6&&WHO!=="elle",lab=(p,i)=>off&&i===4?["fin d'après-midi",""]:off&&i===6?["en soirée","jour off, mais on boit quand même"]:[p[2],p[3]];
   $("plan").innerHTML=PL.map((p,i)=>`<li class="${done.has(i)?"ok":""}${i===nx?" nx":""}"><time>${p[0]}</time><span class="pt"></span><span class="lb">${lab(p,i)[0]}<small><span style="color:var(--blue)">${p[1]} ml</span>${lab(p,i)[1]?" · "+lab(p,i)[1]:""}</small></span><button data-s="${i}">${done.has(i)?"bu ✓":"j'ai bu"}</button></li>`).join("");
   const c=$("nextw");if(nx>=0){c.hidden=false;c.querySelector("span").textContent=(hm(PL[nx][0])<=cur?"maintenant":PL[nx][0])+" · "+PL[nx][1]+" ml"}else c.hidden=true}
 $("plan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.s,done=planDone(),log=S.w[TD]=S.w[TD]||[];
