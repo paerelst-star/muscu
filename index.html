@@ -418,6 +418,33 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
 .lvleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--soft);margin:12px 0 16px}
 .lvleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .tech{margin:16px 0 0;background:var(--s1);border-radius:22px;padding:14px 18px;text-align:left}.tech summary{cursor:pointer;font-size:14px;color:var(--ink);list-style:none}.tech summary::after{content:" +";color:var(--red)}.tech[open] summary::after{content:" −"}.tech ol{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--ink2)}.tech li{margin:6px 0}
+/* ===== effets ===== */
+@media (prefers-reduced-motion:no-preference){
+main>section:not([hidden]){animation:vin .42s cubic-bezier(.2,.9,.3,1) both}
+@keyframes vin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+main>section:not([hidden]) .panel,main>section:not([hidden]) .ex,main>section:not([hidden]) .wd,main>section:not([hidden]) .ract{animation:up .5s cubic-bezier(.2,.9,.3,1) both}
+main>section:not([hidden]) .panel:nth-of-type(2),main>section:not([hidden]) .ex:nth-child(2){animation-delay:.05s}
+main>section:not([hidden]) .panel:nth-of-type(3),main>section:not([hidden]) .ex:nth-child(3){animation-delay:.1s}
+main>section:not([hidden]) .panel:nth-of-type(4),main>section:not([hidden]) .ex:nth-child(4){animation-delay:.15s}
+main>section:not([hidden]) .panel:nth-of-type(n+5),main>section:not([hidden]) .ex:nth-child(n+5){animation-delay:.2s}
+@keyframes up{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+button,.ract,label.ract,.add{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .25s,color .25s,box-shadow .25s}
+button:active,.ract:active,.add:active{transform:scale(.94)}
+.bfig g[data-m]{transition:fill .45s,opacity .3s}
+.bfig g[style*="--red)"]{animation:mpulse 2.6s ease-in-out infinite}
+@keyframes mpulse{0%,100%{opacity:1}50%{opacity:.72}}
+.log li{animation:up .35s both}
+.log li.out{animation:lout .28s forwards}
+@keyframes lout{to{opacity:0;transform:translateX(40px);height:0;padding:0;margin:0}}
+.set.on,.set[aria-pressed=true]{animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.drop{position:fixed;z-index:60;width:14px;height:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#2f8cff;pointer-events:none;box-shadow:0 0 12px #2f8cff88;transition:transform .7s cubic-bezier(.5,-.3,.6,1),opacity .7s}
+}
+.snack{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translate(-50%,30px);opacity:0;z-index:55;background:var(--ink);color:var(--bg);border-radius:99px;padding:0 8px 0 20px;min-height:50px;display:flex;align-items:center;gap:14px;font-size:14.5px;box-shadow:0 12px 30px rgb(0 0 0/.25);transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s;pointer-events:none;white-space:nowrap}
+.snack.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.snack button{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);border-radius:99px;padding:0 16px;min-height:36px;font-size:14px}
+.log li .wx{margin-left:12px;width:32px;height:32px;min-height:32px;border-radius:50%;background:var(--s1);color:var(--soft);font-size:13px;padding:0;display:inline-grid;place-items:center}
+#confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
 .rstage{text-align:center;padding:6px 0 4px}
 .rstage small{font-size:13px;color:var(--soft)}
 .rnum{font-weight:300;font-size:clamp(54px,16vw,72px);color:var(--ink);letter-spacing:-.075em;line-height:1;margin-top:16px}
@@ -617,6 +644,22 @@ const demo=n=>`<a class="demo" href="${yt(n)}" target="_blank" rel="noopener"><s
 const dur=p=>Math.round(p.x.reduce((a,e)=>a+nsets(e[1])*(rest(e[2])+45),0)/60);
 
 /* word flash */
+// ===== effets =====
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(el,to,dec){if(!el)return;const from=parseFloat(String(el.dataset.v||el.textContent).replace(/\s/g,"").replace(",","."))||0;el.dataset.v=to;
+  if(RM||Math.abs(to-from)<.001){el.textContent=dec?fr(to.toFixed(dec)):Math.round(to).toLocaleString("fr-FR");return}
+  const t0=performance.now(),D=650;cancelAnimationFrame(el._r);const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3),v=from+(to-from)*e;el.textContent=dec?fr(v.toFixed(dec)):Math.round(v).toLocaleString("fr-FR");if(k<1)el._r=requestAnimationFrame(st)};el._r=requestAnimationFrame(st)}
+function confetti(n){if(RM)return;let c=$("confetti");if(!c){c=document.createElement("canvas");c.id="confetti";document.body.appendChild(c)}
+  const W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,x=c.getContext("2d"),cols=["#ff3b30","#ff9f0a","#30c46c","#2f8cff","#a970ff","#ffd60a"];
+  const ps=Array.from({length:n||120},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.55,vx:(Math.random()-.5)*W*.022,vy:-(Math.random()*.028+.012)*H,r:(Math.random()*5+4)*devicePixelRatio,c:cols[Math.random()*6|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));
+  let f=0;const st=()=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=H*.0009;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()});if(++f<150)requestAnimationFrame(st);else x.clearRect(0,0,W,H)};st()}
+let snT=null;function snack(txt,undo){let s=$("snack");if(!s){s=document.createElement("div");s.id="snack";s.className="snack";s.setAttribute("role","status");document.body.appendChild(s)}
+  s.innerHTML=`<span>${esc(txt)}</span>${undo?'<button type="button">annuler</button>':""}`;if(undo)s.querySelector("button").onclick=()=>{undo();s.classList.remove("show")};
+  s.classList.add("show");clearTimeout(snT);snT=setTimeout(()=>s.classList.remove("show"),4000)}
+function dropFly(from){if(RM)return;const sp=$("sph");if(!from||!sp)return;const a=from.getBoundingClientRect(),b=sp.getBoundingClientRect(),d=document.createElement("i");d.className="drop";
+  d.style.left=(a.left+a.width/2-7)+"px";d.style.top=(a.top+a.height/2-9)+"px";document.body.appendChild(d);
+  requestAnimationFrame(()=>{d.style.transform=`translate(${b.left+b.width/2-(a.left+a.width/2)}px,${b.top+b.height*.55-(a.top+a.height/2)}px) scale(.6)`;d.style.opacity=".2"});setTimeout(()=>d.remove(),760)}
+
 let wt=null;function flash(w){const o=$("word");$("wordt").textContent=w;o.classList.add("show");clearTimeout(wt);wt=setTimeout(()=>o.classList.remove("show"),900)}
 
 /* streak */
@@ -880,19 +923,22 @@ function paint(){const cs=sph.children,lineY=R*2*(1-lvl/MAXL);for(let i=0;i<dots
 function anim(){phase+=.06;lvl+=(target-lvl)*.08;paint();if(Math.abs(target-lvl)>4||anim.t>0){anim.t--;raf=requestAnimationFrame(anim)}else{lvl=target;paint();raf=null}}
 function drawW(){
   const ml=wt2(TD);target=Math.min(ml,MAXL);anim.t=90;if(!raf)raf=requestAnimationFrame(anim);
-  $("wl").textContent=fr((ml/1000).toFixed(2));
+  countUp($("wl"),ml/1000,2);
   $("wmsg").textContent=ml===0?"commence par un grand verre.":ml<2000?"encore "+fr(((2000-ml)/1000).toFixed(2))+" l pour le minimum.":ml<GOAL?"minimum atteint. vise 2,5 l.":ml<=3000?"objectif atteint. parfait.":"au-dessus de 3 l, c'est bon pour aujourd'hui.";
   const log=S.w[TD]||[];
-  $("wlog").innerHTML=log.length?log.slice().reverse().map(e=>`<li>+ ${e.ml} ml<span>${esc(e.t)}</span></li>`).join(""):'<p class="empty">rien encore aujourd\'hui.</p>';
+  $("wlog").innerHTML=log.length?log.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li>+ ${e.ml} ml<span>${esc(e.t)}<button class="wx" data-wi="${i}" aria-label="supprimer ${e.ml} ml">✕</button></span></li>`).join(""):'<p class="empty">rien encore aujourd\'hui.</p>';
   let h="";for(let k=6;k>=0;k--){const d=new Date(now);d.setDate(d.getDate()-k);const v=wt2(dk(d)),n=Math.min(Math.round(v/250),14);
     let col="";for(let j=13;j>=0;j--)col+=`<i class="${j<n?"on":""}${j===7?" g":""}"></i>`;
     h+=`<div class="dc${k===0?" td":""}">${col}<small>${d.toLocaleDateString("fr-FR",{weekday:"narrow"}).toLowerCase()}</small></div>`}
   $("wweek").innerHTML=h;
   drawPlan();
 }
-$("adds").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;const before=wt2(TD);(S.w[TD]=S.w[TD]||[]).push({ml:+b.dataset.ml,t:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})});save();drawW();week();
-  const after=wt2(TD);if(before<2000&&after>=2000)flash("2 litres.");else if(before<GOAL&&after>=GOAL)flash("objectif.")});
-$("undo").addEventListener("click",()=>{(S.w[TD]||[]).pop();save();drawW();week()});
+$("adds").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)return;const before=wt2(TD),ml=+b.dataset.ml,L0=(S.w[TD]=S.w[TD]||[]);L0.push({ml,t:new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})});save();dropFly(b);setTimeout(()=>{drawW();week()},RM?0:450);
+  const after=wt2(TD);if(before<2000&&after>=2000)flash("2 litres.");else if(before<GOAL&&after>=GOAL){flash("objectif.");setTimeout(()=>confetti(90),500)}
+  snack("+ "+ml+" ml ajoutés",()=>{const i=L0.lastIndexOf(L0.slice().reverse().find(z=>z.ml===ml));if(i>-1){L0.splice(i,1);save();drawW();week()}})});
+$("wlog").addEventListener("click",e=>{const b=e.target.closest(".wx");if(!b)return;const i=+b.dataset.wi,L0=S.w[TD]||[],it=L0[i];if(!it)return;const li=b.closest("li");li.classList.add("out");
+  setTimeout(()=>{const k=L0.indexOf(it);if(k>-1){L0.splice(k,1);save();drawW();week()}},260);snack("− "+it.ml+" ml supprimés",()=>{L0.push(it);save();drawW();week()})});
+$("undo").addEventListener("click",()=>{const it=(S.w[TD]||[]).pop();save();drawW();week();if(it)snack("− "+it.ml+" ml annulés",()=>{S.w[TD].push(it);save();drawW();week()})});
 
 /* semaine */
 function week(){
@@ -1126,7 +1172,7 @@ $("lmin").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!
   if(a==="plus"){L.rest.end+=15000;L.rest.tot+=15;return}
   if(a==="skip"){clearInterval(L.rt);L.rest=null;return lmRender()}
   if(a==="feel"){S.feel[lday()]=b.dataset.f;save();return lmRender()}
-  if(a==="finish"){const d=lday();if(!S.fin[d]){S.fin[d]=true;save();streak();flash("séance validée.")}setTimeout(closeLive,700);return}
+  if(a==="finish"){const d=lday();if(!S.fin[d]){S.fin[d]=true;save();streak();flash("séance validée.");confetti(160)}setTimeout(closeLive,900);return}
   if(a==="sredo"){L.sum=false;L.str={i:-1};return lmRender()}
   if(a==="back"){const d=lday(),x=P[L.di].x;for(let i=x.length-1;i>=0;i--){const lg=(S.sets[d]||{})[i];if(lg&&lg.length){lg.pop();if(S.done[d]&&S.done[d][i])S.done[d][i].length=lg.length;save();break}}L.sum=false;L.cur={};return lmRender()}
 });
@@ -1270,7 +1316,7 @@ function mealName(h){return h<10.5?"petit-déj":h<14.5?"déjeuner":h<17.5?"goût
 function dayTot(k){const t={kcal:0,p:0,c:0,f:0,fib:0};(S.food[k]||[]).forEach(m=>{for(const x in t)t[x]+=m[x]||0});return t}
 function rRender(){
   const T=NT(),t=dayTot(TD);
-  $("rk").textContent=R1(t.kcal).toLocaleString("fr-FR");$("rkg").textContent="/ "+T.kcal.toLocaleString("fr-FR")+" kcal";
+  countUp($("rk"),R1(t.kcal));$("rkg").textContent="/ "+T.kcal.toLocaleString("fr-FR")+" kcal";
   const fibT=WHO==="elle"?25:30;
   $("rmac").innerHTML=MACS.map(([k,l,c])=>{const g=k==="fib"?fibT:T[k],v=t[k];return`<div class="mac ${c}"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div><span class="v">${R1(v)} <small>/ ${g} g</small></span></div>`}).join("");
   const pl=T.p-t.p,kl=T.kcal-t.kcal,h=new Date().getHours();
