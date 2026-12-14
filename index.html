@@ -237,6 +237,7 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:99px;padd
   <div data-sub="tips" hidden><div id="tips"></div></div>
   <div data-sub="set" hidden><div class="sec"><span>notifications et sauvegarde</span></div>
   <div class="panel" style="margin-top:0"><h3>profil <span class="anno" id="who-n"></span></h3><button class="go ghost" id="who-ch" style="width:100%;margin:0">changer de profil</button></div>
+  <div class="panel" id="holp"><h3>vacances <span class="anno">programme maison</span></h3><p class="tipl" style="text-align:left;margin:0 0 10px">Entre ces deux dates, l'appli passe sur le programme maison (haltères, sans banc), puis revient toute seule à ton programme de salle.</p><div class="lm-row" style="margin:0"><label class="fl" style="margin:0;flex:1"><small>du</small><input type="date" id="hol-f"></label><label class="fl" style="margin:0;flex:1"><small>au</small><input type="date" id="hol-t"></label></div></div>
   <div class="panel"><h3>réveil <span class="anno">décale ton plan d'eau</span></h3><label class="fl" style="margin-top:0"><small>heure de réveil</small><input type="time" id="wake" step="300"></label><p class="tipl" style="text-align:left;margin:10px 2px 0">Les notifs gardent leurs horaires de base. Pour les décaler aussi (rentrée, nouveaux horaires), dis-le à Claude.</p></div>
   <div class="panel" id="setp">
     <h3>notifications <span class="anno" id="n-st"></span></h3>
@@ -537,8 +538,19 @@ const now=new Date(),TD=dk(now),TI=(now.getDay()+6)%7;
 let S={w:{},done:{},kg:{},fin:{}};
 try{const r=JSON.parse(localStorage.getItem("muscu-app")||"null");if(r)S=Object.assign(S,r)}catch(e){}
 S.u=S.u||{};S.sets=S.sets||{};S.swap=S.swap||{};S.feel=S.feel||{};S.lstart=S.lstart||{};
-const WHO=S.who||null;const DEF=WHO==="elle"?DEF_ELLE:DEF_LUI;if(WHO==="elle")GOAL=2000;
-let P=S.prog||DEF;
+const WHO=S.who||null;
+const DEF_VAC=[
+{d:"Lundi",t:"Pecs + triceps (maison)",x:[["Pompes pieds surélevés","4 * max","1 min 30","Pieds sur une chaise, corps gainé, poitrine jusqu'au sol. Trop dur ? Pompes normales."],["Développé haltères au sol","4 * 10-15","1 min 30","Allongé au sol, coudes qui touchent le sol à chaque rep. Descente en 3 s : avec des haltères légers, c'est la lenteur qui fait le travail.",1],["Écartés haltères au sol","3 * 12-15","1 min","Bras légèrement pliés, le sol bloque l'amplitude : serre fort les pecs en haut.",1],["Dips entre deux chaises","3 * max","1 min 30","Deux chaises solides contre un mur, descends jusqu'à 90° aux coudes. Pieds au sol pour alléger."],["Extension triceps haltère au-dessus de la tête","3 * 12-15","1 min","Un haltère à deux mains, coudes serrés vers le plafond.",1]]},
+{d:"Mardi",t:"Dos + biceps (maison)",x:[["Rowing haltère un bras","4 * 10-15 / bras","1 min 30","Main et genou sur une chaise ou le canapé, dos plat. Tire vers la hanche et tiens 1 s en haut.",1],["Rowing inversé sous une table","3 * max","1 min 30","Allongé sous une table bien solide, tire la poitrine vers le bord. Genoux pliés pour faciliter. Vérifie que la table ne bascule pas."],["Pull-over haltère au sol","3 * 12-15","1 min","Allongé, un haltère à deux mains, descends derrière la tête bras presque tendus : étire le dos et les pecs.",1],["Curl haltères tempo lent","3 * 10-15","1 min","3 s pour descendre, zéro élan. Avec 10 kg, c'est la lenteur qui compte.",1],["Curl marteau","3 * 12-15","1 min","Paumes face à face, coudes collés.",1]]},
+{d:"Mercredi",t:"Jambes + abdos (maison)",x:[["Goblet squat tempo","4 * 12-20","1 min 30","Un haltère contre la poitrine, 3 s pour descendre, pause 1 s en bas.",1],["Fentes bulgares (pied sur une chaise)","3 * 10-15 / jambe","1 min 30","Un haltère dans chaque main. C'est l'exercice qui compense le mieux l'absence de charge lourde.",1],["Soulevé de terre roumain haltères","3 * 12-15","1 min 30","Dos plat, fesses en arrière, sens l'étirement derrière les cuisses.",1],["Mollets une jambe sur une marche","3 * 15-20 / jambe","45 s","Un haltère dans la main, grande amplitude, pause en bas.",1],["Crunch","3 * 15-20","45 s","Enroule le dos, ne tire pas sur la nuque."],["Relevés de jambes au sol","3 * 12-15","45 s","Bas du dos collé au sol."]]},
+{d:"Jeudi",t:"Pecs B + épaules (maison)",x:[["Développé haltères au sol, pause","4 * 10-12","1 min 30","Pause 2 s coudes au sol avant de pousser.",1],["Pompes larges","3 * max","1 min 30","Mains plus larges que les épaules, descente lente."],["Développé épaules haltères assis","4 * 10-12","1 min 30","Assis sur une chaise, dos droit, ne cambre pas.",1],["Élévations latérales","4 * 12-20","1 min","Même le 5 kg suffit : monte jusqu'à l'horizontale, descends en 3 s.",1],["Oiseau buste penché","3 * 15","1 min","Buste penché, bras qui s'ouvrent sur les côtés : arrière d'épaule et posture.",1]]},
+{d:"Vendredi",t:"Dos B + abdos (maison)",x:[["Rowing deux haltères buste penché","4 * 10-15","1 min 30","Buste à 45°, dos plat, tire vers le nombril et serre les omoplates.",1],["Rowing inversé sous une table","3 * max","1 min 30","Pieds plus loin qu'au dernier entraînement pour le rendre plus dur."],["Oiseau buste penché","3 * 15","1 min","Remplace le face pull de la salle.",1],["Shrugs haltères","3 * 15-20","1 min","Monte les épaules vers les oreilles, tiens 1 s.",1],["Gainage","3 * 60 s","30 s","Coudes sous les épaules, corps aligné."],["Relevés de jambes au sol","3 * 12-15","45 s","Bas du dos collé au sol."]]},
+{d:"Samedi",t:"Bras + abdos (maison)",x:[["Curl haltères","4 * 10-15","1 min","Ta séance plaisir. Termine la dernière série par 3 reps en trichant un peu, puis 3 s de descente.",1],["Barre au front haltères au sol","4 * 10-15","1 min","Allongé au sol, descends les haltères à côté de la tête.",1],["Curl concentré","3 * 12-15 / bras","45 s","Assis, coude contre l'intérieur de la cuisse, serre 1 s en haut.",1],["Pompes diamant","3 * max","1 min","Mains en losange sous la poitrine : triceps."],["Crunch","3 * 15-20","45 s","Enroule le dos, ne tire pas sur la nuque."]]},
+{d:"Dimanche",t:"Repos",x:[]}];
+const HOL=Object.assign({from:"2026-12-19",to:"2027-01-10"},S.hol||{});
+const INHOL=WHO!=="elle"&&TD>=HOL.from&&TD<=HOL.to;
+const DEF=WHO==="elle"?DEF_ELLE:INHOL?DEF_VAC:DEF_LUI;const PK=INHOL?"progv":"prog";if(WHO==="elle")GOAL=2000;
+let P=S[PK]||DEF;
 const save=()=>{try{localStorage.setItem("muscu-app",JSON.stringify(S))}catch(e){}if(typeof schedPush==="function")schedPush();if(typeof mirror==="function")mirror()};
 const nsets=s=>parseInt(s)||3;
 const rest=s=>{if(!s)return 60;const sm=s.match(/^\s*(\d+)\s*s\s*$/);if(sm)return +sm[1];const m=s.match(/(\d+)(?:-(\d+))? min(?: (\d+))?/);if(!m)return 60;let v=m[2]?(+m[1]+ +m[2])/2*60:+m[1]*60;return v+(m[3]?+m[3]:0)};
@@ -737,7 +749,7 @@ $("edin").addEventListener("click",e=>{const b=e.target.closest("[data-e]");if(!
   if(a==="reset"){ED.t=DEF[ED.i].t;ED.x=DEF[ED.i].x.map(e=>[e[0],e[1],e[2],e[3],stepOf(e),e[5]||""]);return drawEd()}
   if(a==="save"){const x=ED.x.filter(e=>e[0].trim());const bad=x.find(e=>!okSR(e[1]));if(bad){$("ed-err").textContent="« "+bad[1]+" » n'est pas au bon format pour "+low(bad[0])+".";return}
     const np=P.map(p=>({d:p.d,t:p.t,soir:p.soir,x:p.x.map(e=>[...e])}));np[ED.i]={d:P[ED.i].d,soir:P[ED.i].soir,t:(ED.t.trim()||P[ED.i].t),x:x.map(e=>{const o=[e[0].trim(),e[1].trim().replace(/\s*\*\s*/,"* ").replace(/^(\d+)\*/,"$1 *"),e[2],e[3].trim(),+e[4]];if(e[5])o.push(e[5]);return o})};
-    S.prog=JSON.stringify(np)===JSON.stringify(DEF.map(p=>({d:p.d,t:p.t,soir:p.soir,x:p.x.map(e=>{const o=[e[0],e[1],e[2],e[3],stepOf(e)];if(e[5])o.push(e[5]);return o})})))?null:np;P=S.prog||DEF;save();closeEd();flash("enregistré.");render();week()}
+    S[PK]=JSON.stringify(np)===JSON.stringify(DEF.map(p=>({d:p.d,t:p.t,soir:p.soir,x:p.x.map(e=>{const o=[e[0],e[1],e[2],e[3],stepOf(e)];if(e[5])o.push(e[5]);return o})})))?null:np;P=S[PK]||DEF;save();closeEd();flash("enregistré.");render();week()}
 });
 
 /* ===== SYNCHRO ===== */
@@ -747,7 +759,7 @@ const dayJ=d=>JSON.stringify({w:S.w[d]||[],done:S.done[d]||{},sets:S.sets[d]||{}
 const payloads=()=>{const o={};dayKeys().forEach(d=>o["d"+d]=dayJ(d));o.kg=JSON.stringify(S.kg);o.prog=JSON.stringify(S.prog||null);return o};
 function applyDoc(k,j){const o=JSON.parse(j);
   if(k==="kg"){const m=S.kg;for(const n in o){const loc=m[n]||[],byD={};loc.forEach(e=>byD[e.d]=e);o[n].forEach(e=>byD[e.d]=e);m[n]=Object.values(byD).sort((x,y)=>x.d<y.d?-1:1)}return}
-  if(k==="prog"){S.prog=o;P=S.prog||DEF;return}
+  if(k==="prog"){S.prog=o;if(!INHOL)P=S.prog||DEF;return}
   const d=k.slice(1);S.w[d]=o.w;S.done[d]=o.done;S.sets[d]=o.sets;if(o.fin)S.fin[d]=true;else delete S.fin[d];S.swap[d]=o.swap;if(o.feel)S.feel[d]=o.feel;else delete S.feel[d];if(o.ls)S.lstart[d]=o.ls;else delete S.lstart[d]}
 function setSync(st){const el=$("sync");el.dataset.s=st;el.querySelector("span").textContent=st==="ok"?"synchronisé sur tous tes appareils":st==="off"?"hors ligne : tout est gardé sur cet appareil":"synchronisation…"}
 function schedPush(){if(!SY.ready)return;clearTimeout(SY.t);SY.t=setTimeout(push,700)}
@@ -981,11 +993,14 @@ $("n-on").addEventListener("click",async()=>{
 $("n-copy").addEventListener("click",async()=>{const t="SEANCE-NOTIF "+(WHO||"lui")+" "+JSON.stringify(SUB);try{await navigator.clipboard.writeText(t);$("n-copy").textContent="copié ✓ colle-le à Claude"}catch(e){$("b-txt").hidden=false;$("b-txt").value=t;$("b-txt").select()}});
 $("b-exp").addEventListener("click",async()=>{const t=JSON.stringify(S);try{await navigator.clipboard.writeText(t);$("b-exp").textContent="copié ✓"}catch(e){$("b-txt").hidden=false;$("b-txt").value=t;$("b-txt").select()}});
 $("b-imp").addEventListener("click",()=>{$("b-txt").hidden=false;$("b-ok").hidden=false;$("b-txt").value="";$("b-txt").focus()});
-$("b-ok").addEventListener("click",()=>{try{const o=JSON.parse($("b-txt").value.trim());if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{}},o);P=S.prog||DEF;save();flash("restauré.");render();drawW();week();streak();$("b-txt").hidden=true;$("b-ok").hidden=true}catch(e){$("b-txt").style.borderColor="var(--red)"}});
+$("b-ok").addEventListener("click",()=>{try{const o=JSON.parse($("b-txt").value.trim());if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{}},o);P=S[PK]||DEF;save();flash("restauré.");render();drawW();week();streak();$("b-txt").hidden=true;$("b-ok").hidden=true}catch(e){$("b-txt").style.borderColor="var(--red)"}});
+
+try{if(WHO==="elle")$("holp").hidden=true;$("hol-f").value=HOL.from;$("hol-t").value=HOL.to}catch(e){}
+["hol-f","hol-t"].forEach(id=>$(id).addEventListener("change",()=>{S.hol={from:$("hol-f").value||HOL.from,to:$("hol-t").value||HOL.to};save();flash("vacances réglées");setTimeout(()=>location.reload(),600)}));
 const WHON={lui:"Thomas",elle:"Lucie"};
 // ----- sauvegarde fichier -----
 function bkLast(){const t=S.bk;$("b-last").textContent=t?"dernière sauvegarde : "+new Date(t).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):"aucune sauvegarde pour l'instant"}
-function restoreObj(o){if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{},food:{},wt:{},adj:{}},o);P=S.prog||DEF;save();flash("restauré.");setTimeout(()=>location.reload(),700)}
+function restoreObj(o){if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{},food:{},wt:{},adj:{}},o);P=S[PK]||DEF;save();flash("restauré.");setTimeout(()=>location.reload(),700)}
 $("b-file").addEventListener("click",async()=>{
   const name="seance-"+(WHON[WHO||"lui"]||"").toLowerCase()+"-"+TD+".json",txt=JSON.stringify(S),f=new File([txt],name,{type:"application/json"});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Sauvegarde Séance"})}else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove()}
@@ -994,7 +1009,7 @@ $("b-in").addEventListener("change",async e=>{const f=e.target.files&&e.target.f
 bkLast();
 
 if(!WHO){$("who").hidden=false}
-$("who").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;if(S.who&&S.who!==b.dataset.w)S.prog=null;S.who=b.dataset.w;save();location.reload()});
+$("who").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;if(S.who&&S.who!==b.dataset.w){S.prog=null;S.progv=null}S.who=b.dataset.w;save();location.reload()});
 $("who-n").textContent=WHO?WHON[WHO]:"";
 $("who-ch").addEventListener("click",()=>{$("who").hidden=false});
 $("plan-h").textContent=WHO==="elle"?"2 l · séance le matin":"2,5 l · séance le soir";
