@@ -466,7 +466,7 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
   <div class="sec"><span>déjà mangé · en un geste</span></div>
   <div class="recents" id="rrec"></div>
   <div class="panel"><h3>aujourd'hui <span class="anno" id="rcount"></span></h3><div id="rlog"></div></div>
-  <div class="panel" id="wtp"><h3>poids <span class="anno" id="wt-h">pèse-toi le lundi matin</span></h3>
+  <div class="panel" id="wtp"><h3>poids <span class="anno" id="wt-h">pèse-toi le samedi matin</span></h3>
     <div style="display:flex;gap:8px;align-items:center"><div class="step" style="background:var(--bg)"><button data-wd="-0.1" aria-label="moins">−</button><input id="wt-in" type="number" inputmode="decimal" step="0.1"><button data-wd="0.1" aria-label="plus">+</button></div><button class="rbtn" id="wt-ok" style="margin:0;flex:1;min-height:46px">noter</button></div>
     <div class="rweek" id="wt-ch" style="height:90px;margin-top:16px"></div>
     <p class="tipl" id="wt-msg" style="text-align:left;margin:12px 0 0;font-size:14px"></p></div>
@@ -1121,7 +1121,7 @@ function wtRender(){
   $("wt-ch").innerHTML=pts.length?pts.map(k=>{const v=S.wt[k],h=mx>mn?18+(v-mn)/(mx-mn)*52:40;return`<div><span style="color:var(--ink)">${fr(v)}</span><i style="height:${h}px"></i>${k.slice(8)}/${k.slice(5,7)}</div>`}).join(""):"";
   $("wt-ch").hidden=!pts.length;
   const a=wAvg(0,7),b=wAvg(7,14);let m;
-  if(!ks.length)m="Pèse-toi une fois par semaine, le lundi matin à jeun. Après 2 semaines, l'appli ajuste tes calories toute seule.";
+  if(!ks.length)m="Pèse-toi une fois par semaine, le samedi matin à jeun, toujours sur la même balance. Après 2 semaines, l'appli ajuste tes calories toute seule.";
   else if(a==null||b==null)m="Encore une pesée la semaine prochaine, et l'appli pourra ajuster tes calories.";
   else{const r=a-b;m=(r>=0?"+":"")+fr(r.toFixed(2))+" kg sur la semaine. ";
     m+=WHO==="elle"?(r>-0.1?"Pas de baisse : l'appli enlève 150 kcal.":r<-0.8?"Tu perds trop vite : l'appli remet 150 kcal pour garder ton muscle.":"Rythme parfait, on ne change rien.")
