@@ -15,6 +15,9 @@ const R = {
     ["17:30", "water", "avant la séance", 1750, [1, 2, 3, 4, 5, 6]],
     ["18:45", "seance", "", 0, [1, 2, 3, 4, 5, 6]],
     ["20:30", "water", "dîner", 2500, null],
+    ["21:00", "prot", "", 0, null],
+    ["07:50", "poids", "", 0, [1]],
+    ["19:00", "backup", "", 0, [0]],
   ],
   elle: [
     ["08:00", "water", "réveil", 500, null],
@@ -24,6 +27,9 @@ const R = {
     ["15:30", "water", "après-midi", 1500, null],
     ["18:00", "water", "avant le volley ou la gym", 1750, null],
     ["20:00", "water", "dîner", 2000, null],
+    ["20:30", "prot", "", 0, null],
+    ["08:05", "poids", "", 0, [1]],
+    ["19:00", "backup", "", 0, [0]],
   ],
 };
 const fmt = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
@@ -47,6 +53,9 @@ for (const who of Object.keys(R)) {
   for (const [h, kind, label, exp] of due) {
     const msg = kind === "test" ? { title: "séance.", body: "Test : les notifications marchent 💪", url: "./" }
       : kind === "seance" ? { kind, tag: "seance", url: "./", motiv: MOTIV[new Date().getDate() % MOTIV.length], title: "💪 ta séance", body: "Ouvre l'appli pour voir ta séance." }
+      : kind === "prot" ? { kind, tag: "prot", url: "./?v=repas", title: "🥩 tes protéines", body: "Ouvre l'appli pour voir ce qu'il te manque." }
+      : kind === "poids" ? { kind, tag: "poids", url: "./?v=repas", title: "⚖️ pesée de la semaine", body: "À jeun, après les toilettes, avant de boire. Note-le dans repas." }
+      : kind === "backup" ? { kind, tag: "backup", url: "./?v=backup", title: "💾 sauvegarde du dimanche", body: "Touche ici puis « sauvegarder » : 10 secondes et tu ne perds jamais rien." }
       : { kind, label, exp, tag: "eau", url: "./?v=eau", title: "💧 " + label, body: "Pense à boire un verre d'eau." };
     for (const s of subs.filter(x => x.who === who)) {
       try { await webpush.sendNotification(s.sub, JSON.stringify(msg)); console.log("envoyé", who, h, kind); n++; }

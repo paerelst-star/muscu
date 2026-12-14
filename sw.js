@@ -1,4 +1,4 @@
-const V="seance-v8";
+const V="seance-v9";
 const FILES=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/badge-96.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=="seance-state").map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -25,6 +25,14 @@ async function build(d){
     if(p&&!p.first)return{title:"😴 jour off",body:"Pas de séance prévue aujourd'hui. Profite."};
     if(p)return{title:"💪 "+p.t.toLowerCase()+(st&&st.who==="elle"?" ce matin":" ce soir"),body:"On commence par "+p.first.toLowerCase()+". Bois 500 ml pendant la séance. "+(d.motiv||"")};
   }
+  if(d.kind==="prot"){
+    if(!st||st.fd!==today||!st.fp)return{title:"🥩 tes protéines",body:"Rien de noté aujourd'hui. Prends ton dîner en photo dans l'appli pour savoir où tu en es."};
+    const left=Math.round((st.pg||0)-st.fp);
+    if(left<=10)return{title:"🥩 protéines : objectif atteint",body:Math.round(st.fp)+" g aujourd'hui. Parfait pour construire du muscle."};
+    const sn=left>35?"un fromage blanc (200 g) + 3 œufs, ou 150 g de poulet":left>20?"un fromage blanc (200 g) ou un skyr":"un verre de lait ou un yaourt grec";
+    return{title:"🥩 il te manque "+left+" g de protéines",body:"Tu en es à "+Math.round(st.fp)+" g sur "+st.pg+". Avant de dormir : "+sn+"."};
+  }
+  if(d.kind==="backup"&&st&&st.bk&&(Date.now()-st.bk)<5*864e5)return{title:"💾 sauvegarde à jour",body:"Ta dernière sauvegarde date de moins de 5 jours. Rien à faire."};
   return{title:d.title||"séance.",body:d.body||""};
 }
 self.addEventListener("push",e=>{let d={};try{d=e.data.json()}catch(_){d={title:"séance.",body:e.data?e.data.text():""}}

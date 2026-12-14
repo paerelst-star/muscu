@@ -246,8 +246,11 @@ select{background:var(--bg);border:1px solid var(--line);border-radius:99px;padd
   </div>
   <div class="panel">
     <h3>sauvegarde <span class="anno">sur ce téléphone</span></h3>
-    <p class="tipl" style="text-align:left;margin:0 0 12px">Tes données restent sur ce téléphone. Copie une sauvegarde de temps en temps (dans tes notes par exemple) : elle sert si tu changes de téléphone.</p>
-    <div class="lm-row" style="margin:0"><button id="b-exp">copier la sauvegarde</button><button id="b-imp">restaurer</button></div>
+    <p class="tipl" style="text-align:left;margin:0 0 12px">Touche <b style="color:var(--ink);font-weight:400">sauvegarder</b> puis « Enregistrer dans Fichiers » → iCloud Drive. Tes séances, ton eau, tes repas et ton poids sont à l'abri, même si tu changes de téléphone. Une notif te le rappelle chaque dimanche.</p>
+    <p class="anno" id="b-last" style="margin:0 0 10px"></p>
+    <button class="go" id="b-file" style="width:100%;margin:0 0 6px">sauvegarder</button>
+    <label class="go ghost" style="width:100%;margin:0 0 6px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer">restaurer depuis un fichier<input type="file" accept=".json,application/json,text/plain" id="b-in" style="position:absolute;inset:0;opacity:0"></label>
+    <div class="lm-row" style="margin:0"><button id="b-exp">copier en texte</button><button id="b-imp">coller un texte</button></div>
     <textarea id="b-txt" hidden rows="4" placeholder="colle ta sauvegarde ici" style="width:100%;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:12px;font:inherit;font-size:14px"></textarea>
     <button class="go" id="b-ok" hidden style="width:100%;margin:8px 0 0">restaurer cette sauvegarde</button>
   </div>
@@ -463,6 +466,10 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
   <div class="sec"><span>déjà mangé · en un geste</span></div>
   <div class="recents" id="rrec"></div>
   <div class="panel"><h3>aujourd'hui <span class="anno" id="rcount"></span></h3><div id="rlog"></div></div>
+  <div class="panel" id="wtp"><h3>poids <span class="anno" id="wt-h">pèse-toi le lundi matin</span></h3>
+    <div style="display:flex;gap:8px;align-items:center"><div class="step" style="background:var(--bg)"><button data-wd="-0.1" aria-label="moins">−</button><input id="wt-in" type="number" inputmode="decimal" step="0.1"><button data-wd="0.1" aria-label="plus">+</button></div><button class="rbtn" id="wt-ok" style="margin:0;flex:1;min-height:46px">noter</button></div>
+    <div class="rweek" id="wt-ch" style="height:90px;margin-top:16px"></div>
+    <p class="tipl" id="wt-msg" style="text-align:left;margin:12px 0 0;font-size:14px"></p></div>
   <div class="panel"><h3>7 derniers jours <span class="anno">protéines / jour</span></h3><div class="rweek" id="rweek"></div></div>
   <details class="panel rset" id="rsetp"><summary style="list-style:none;cursor:pointer"><h3 style="margin:0">réglages repas <span class="anno">objectifs · clé IA</span></h3></summary>
     <label for="rkey">clé IA gratuite (Google)</label>
@@ -950,7 +957,7 @@ document.querySelector("nav.tabs").addEventListener("click",e=>{const b=e.target
 
 /* ===== APPLI INSTALLÉE ===== */
 function mirror(){try{if(!("caches" in window))return;const w={},f={};for(let k=0;k<3;k++){const d=new Date();d.setDate(d.getDate()-k);const key=dk(d);w[key]=wt2(key);f[key]=!!S.fin[key]}
-  const pr=P.map(p=>({t:p.t,first:p.x[0]?p.x[0][0]+" "+p.x[0][1]:""}));caches.open("seance-state").then(c=>c.put("state.json",new Response(JSON.stringify({w,f,pr,goal:GOAL,who:WHO,at:Date.now()}),{headers:{"content-type":"application/json"}}))).catch(()=>{})}catch(e){}}
+  const pr=P.map(p=>({t:p.t,first:p.x[0]?p.x[0][0]+" "+p.x[0][1]:""}));let fp=0,pg=0;try{fp=dayTot(TD).p;pg=NT().p}catch(_){}caches.open("seance-state").then(c=>c.put("state.json",new Response(JSON.stringify({w,f,pr,goal:GOAL,who:WHO,at:Date.now(),fp,pg,fd:TD,bk:S.bk||0}),{headers:{"content-type":"application/json"}}))).catch(()=>{})}catch(e){}}
 const hapEl=(()=>{try{const l=document.createElement("label");l.style.cssText="position:fixed;left:-99px;top:0;opacity:0;pointer-events:none";l.setAttribute("aria-hidden","true");const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");i.tabIndex=-1;l.appendChild(i);document.body.appendChild(l);return l}catch(e){return null}})();
 function haptic(n){try{if(navigator.vibrate&&navigator.vibrate(n>1?[160,80,160]:40))return}catch(e){}if(!hapEl)return;for(let k=0;k<(n||1);k++)setTimeout(()=>{try{hapEl.click()}catch(e){}},k*140)}
 const VAPID="BNEm8IPQxPv4ig80A9WR3kOFpxus2BjtOHxVVbzkHPIFoG2sp2f3b7mmS61FCHY1YUbkyG25J5MJMQPZKNwV7ak";
@@ -976,6 +983,16 @@ $("b-exp").addEventListener("click",async()=>{const t=JSON.stringify(S);try{awai
 $("b-imp").addEventListener("click",()=>{$("b-txt").hidden=false;$("b-ok").hidden=false;$("b-txt").value="";$("b-txt").focus()});
 $("b-ok").addEventListener("click",()=>{try{const o=JSON.parse($("b-txt").value.trim());if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{}},o);P=S.prog||DEF;save();flash("restauré.");render();drawW();week();streak();$("b-txt").hidden=true;$("b-ok").hidden=true}catch(e){$("b-txt").style.borderColor="var(--red)"}});
 const WHON={lui:"Thomas",elle:"Lucie"};
+// ----- sauvegarde fichier -----
+function bkLast(){const t=S.bk;$("b-last").textContent=t?"dernière sauvegarde : "+new Date(t).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):"aucune sauvegarde pour l'instant"}
+function restoreObj(o){if(!o||typeof o!=="object"||!o.w)throw 0;S=Object.assign({w:{},done:{},kg:{},fin:{},sets:{},swap:{},feel:{},lstart:{},u:{},food:{},wt:{},adj:{}},o);P=S.prog||DEF;save();flash("restauré.");setTimeout(()=>location.reload(),700)}
+$("b-file").addEventListener("click",async()=>{
+  const name="seance-"+(WHON[WHO||"lui"]||"").toLowerCase()+"-"+TD+".json",txt=JSON.stringify(S),f=new File([txt],name,{type:"application/json"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"Sauvegarde Séance"})}else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove()}
+    S.bk=Date.now();save();bkLast();flash("sauvegardé")}catch(e){if(e&&e.name!=="AbortError")flash("raté")}});
+$("b-in").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;try{restoreObj(JSON.parse(await f.text()))}catch(_){flash("fichier illisible")}});
+bkLast();
+
 if(!WHO){$("who").hidden=false}
 $("who").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;if(S.who&&S.who!==b.dataset.w)S.prog=null;S.who=b.dataset.w;save();location.reload()});
 $("who-n").textContent=WHO?WHON[WHO]:"";
@@ -1024,7 +1041,7 @@ function rRender(){
   else m=`Protéines OK. Il te reste ${R1(kl)} kcal${h>=21?" : une collation avant de dormir":""}.`;
   $("rmsg").textContent=m;
   const L=(S.food[TD]||[]);$("rcount").textContent=L.length?L.length+" repas":"";
-  $("rlog").innerHTML=L.length?L.map((x,i)=>`<div class="meal"><div class="mh"><b>${esc(x.n)}</b><span>${esc(x.t)} · ${R1(x.kcal)} kcal</span></div><p>${R1(x.p)} g prot · ${R1(x.c)} g gluc · ${R1(x.f)} g lip${x.items&&x.items.length>1?" — "+esc(x.items.map(y=>y.n+" "+R1(y.g)+" g").join(", ")):""}</p><button class="del" data-i="${i}">supprimer</button></div>`).join(""):`<p class="tipl" style="margin:0;text-align:left">Rien pour l'instant.</p>`;
+  $("rlog").innerHTML=L.length?L.map((x,i)=>`<div class="meal"><div class="mh"><b>${esc(x.n)}</b><span>${esc(x.t)} · ${R1(x.kcal)} kcal</span></div><p>${R1(x.p)} g prot · ${R1(x.c)} g gluc · ${R1(x.f)} g lip${x.items&&x.items.length>1?" — "+esc(x.items.map(y=>y.n+" "+R1(y.g)+" g").join(", ")):""}</p><button class="del" data-e="${i}" style="color:var(--ink);margin-right:14px">modifier</button><button class="del" data-i="${i}">supprimer</button></div>`).join(""):`<p class="tipl" style="margin:0;text-align:left">Rien pour l'instant.</p>`;
   const seen=new Set(),rec=[];
   Object.keys(S.food).sort().reverse().forEach(k=>(S.food[k]||[]).slice().reverse().forEach(x=>{if(!seen.has(x.n)&&rec.length<10){seen.add(x.n);rec.push(x)}}));
   $("rrec").innerHTML=rec.length?rec.map((x,i)=>`<button data-r="${i}">${esc(x.n)}<small>${R1(x.kcal)} kcal</small></button>`).join(""):`<span class="tipl" style="margin:0;font-size:13px;color:var(--soft)">Tes repas apparaîtront ici pour les remettre en un geste.</span>`;
@@ -1044,17 +1061,22 @@ function rShow(){
   <div class="rtot"><div><b>${R1(t.kcal)}</b><small>kcal</small></div><div><b>${R1(t.p)}</b><small>prot</small></div><div><b>${R1(t.c)}</b><small>gluc</small></div><div><b>${R1(t.f)}</b><small>lip</small></div></div>
   ${RD.items.map((y,i)=>`<div class="it"><div><b>${esc(y.n)}</b><small>${R1(y.kcal)} kcal · ${R1(y.p)} g prot</small></div><div class="step"><button data-d="-10" data-j="${i}" aria-label="moins">−</button><input data-j="${i}" type="number" inputmode="numeric" value="${R1(y.g)}"><button data-d="10" data-j="${i}" aria-label="plus">+</button></div></div>`).join("")}
   ${RD.conseil?`<p style="margin:14px 0 0;font-size:14px;color:var(--ink2)">${esc(RD.conseil)}</p>`:""}
-  <button class="rbtn" id="rok">ajouter · ${mealName(new Date().getHours()+new Date().getMinutes()/60)}</button><button class="rbtn alt" id="rno">annuler</button>`);
+  <button class="rbtn" id="rok">${RD.edit!=null?"enregistrer":"ajouter · "+mealName(new Date().getHours()+new Date().getMinutes()/60)}</button><button class="rbtn alt" id="rno">annuler</button>`);
 }
 function rScale(i,g){const y=RD.items[i];g=Math.max(0,g);if(!y.g){y.g=g;return}const k=g/y.g;["kcal","p","c","f","fib"].forEach(x=>y[x]=(y[x]||0)*k);y.g=g}
 $("rsin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.id==="rno")return rClose();
-  if(b.id==="rok"){const t=totOf(RD.items);rAdd(Object.assign({n:RD.plat||RD.items.map(y=>y.n).join(", "),items:RD.items.map(y=>({n:y.n,g:R1(y.g)}))},t));return rClose()}
+  if(b.id==="rok"){const t=totOf(RD.items),e=Object.assign({n:RD.plat||RD.items.map(y=>y.n).join(", "),items:RD.items.map(y=>({n:y.n,g:R1(y.g),kcal:y.kcal,p:y.p,c:y.c,f:y.f,fib:y.fib||0}))},t);
+    if(RD.edit!=null){const L=S.food[RD.edk]||[],o=L[RD.edit];if(o){e.t=o.t;L[RD.edit]=e;save();rRender();flash("modifié")}}else rAdd(e);return rClose()}
   if(b.id==="rgo")return rAsk(null,$("rq").value);
   if(b.id==="rmok"){const v=id=>Number($(id).value)||0;const n=$("rm-n").value.trim()||"repas";rAdd({n,kcal:v("rm-k"),p:v("rm-p"),c:v("rm-c"),f:v("rm-f"),fib:0});return rClose()}
   if(b.dataset.d){const i=+b.dataset.j;rScale(i,RD.items[i].g+Number(b.dataset.d));rShow()}});
 $("rsin").addEventListener("change",e=>{const x=e.target;if(x.dataset&&x.dataset.j!==undefined&&RD){rScale(+x.dataset.j,Number(x.value)||0);rShow()}});
-$("rlog").addEventListener("click",e=>{const b=e.target.closest(".del");if(!b)return;S.food[TD].splice(+b.dataset.i,1);save();rRender()});
+$("rlog").addEventListener("click",e=>{const b=e.target.closest(".del");if(!b)return;
+  if(b.dataset.e!=null){const x=S.food[TD][+b.dataset.e];if(!x)return;
+    const full=x.items&&x.items.length&&x.items.every(y=>y.kcal!=null);
+    RD={plat:x.n,edit:+b.dataset.e,edk:TD,items:full?x.items.map(y=>Object.assign({},y)):[{n:"portion (en %)",g:100,kcal:x.kcal,p:x.p,c:x.c,f:x.f,fib:x.fib||0}]};RIMG=null;return rShow()}
+  S.food[TD].splice(+b.dataset.i,1);save();rRender()});
 $("rrec").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const x=$("rrec")._rec[+b.dataset.r];if(x){const c=JSON.parse(JSON.stringify(x));delete c.t;rAdd(c)}});
 $("rtxt").addEventListener("click",()=>{rOpen(`<h3>qu'as-tu mangé ?</h3><p>Écris les aliments avec les quantités si tu les connais.</p><textarea class="rnote" id="rq" rows="3" placeholder="ex : 200 g de steak haché 5 %, 150 g de riz cuit, une banane"></textarea><button class="rbtn" id="rgo">calculer</button><button class="rbtn alt" id="rno">annuler</button>`);setTimeout(()=>$("rq").focus(),350)});
 $("rman").addEventListener("click",()=>rOpen(`<h3>ajout à la main</h3><p>Recopie les valeurs de l'étiquette.</p><div class="rset"><label for="rm-n">nom</label><input id="rm-n"><div class="g4"><div><label for="rm-k">kcal</label><input id="rm-k" type="number" inputmode="decimal"></div><div><label for="rm-p">protéines (g)</label><input id="rm-p" type="number" inputmode="decimal"></div><div><label for="rm-c">glucides (g)</label><input id="rm-c" type="number" inputmode="decimal"></div><div><label for="rm-f">lipides (g)</label><input id="rm-f" type="number" inputmode="decimal"></div></div></div><button class="rbtn" id="rmok">ajouter</button><button class="rbtn alt" id="rno">annuler</button>`));
@@ -1088,10 +1110,42 @@ try{$("rkey").value=localStorage.getItem("gem-key")||""}catch(_){}
 $("rkey").addEventListener("change",e=>{try{localStorage.setItem("gem-key",e.target.value.trim())}catch(_){}flash("clé enregistrée")});
 {const T=NT();[["kcal","rt-kcal"],["p","rt-p"],["c","rt-c"],["f","rt-f"]].forEach(([k,id])=>{$(id).value=T[k];$(id).addEventListener("change",e=>{S.nut=S.nut||{};const v=Number(e.target.value);if(v>0)S.nut[k]=v;else delete S.nut[k];save();rRender()})})}
 rRender();
+// ----- poids -----
+S.wt=S.wt||{};S.adj=S.adj||{};
+const wAvg=(from,to)=>{const v=[];for(let k=from;k<to;k++){const d=new Date();d.setDate(d.getDate()-k);const x=S.wt[dk(d)];if(x)v.push(x)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function wkKey(){const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return dk(d)}
+function wtRender(){
+  const ks=Object.keys(S.wt).sort(),last=ks.length?S.wt[ks[ks.length-1]]:(WHO==="elle"?null:77);
+  if(!$("wt-in").value&&last)$("wt-in").value=last;
+  const pts=ks.slice(-8),vals=pts.map(k=>S.wt[k]),mn=Math.min(...vals),mx=Math.max(...vals);
+  $("wt-ch").innerHTML=pts.length?pts.map(k=>{const v=S.wt[k],h=mx>mn?18+(v-mn)/(mx-mn)*52:40;return`<div><span style="color:var(--ink)">${fr(v)}</span><i style="height:${h}px"></i>${k.slice(8)}/${k.slice(5,7)}</div>`}).join(""):"";
+  $("wt-ch").hidden=!pts.length;
+  const a=wAvg(0,7),b=wAvg(7,14);let m;
+  if(!ks.length)m="Pèse-toi une fois par semaine, le lundi matin à jeun. Après 2 semaines, l'appli ajuste tes calories toute seule.";
+  else if(a==null||b==null)m="Encore une pesée la semaine prochaine, et l'appli pourra ajuster tes calories.";
+  else{const r=a-b;m=(r>=0?"+":"")+fr(r.toFixed(2))+" kg sur la semaine. ";
+    m+=WHO==="elle"?(r>-0.1?"Pas de baisse : l'appli enlève 150 kcal.":r<-0.8?"Tu perds trop vite : l'appli remet 150 kcal pour garder ton muscle.":"Rythme parfait, on ne change rien.")
+      :(r<0.1?"Tu ne prends pas assez : l'appli ajoute 200 kcal (en glucides).":r>0.5?"Tu prends trop vite (du gras) : l'appli enlève 150 kcal.":"Rythme parfait pour prendre du muscle sans trop de gras.");}
+  const aj=S.adj[wkKey()];if(aj)m+=` Objectif ajusté cette semaine : ${aj>0?"+":""}${aj} kcal.`;
+  $("wt-msg").textContent=m;
+}
+function wtAdjust(){
+  const wk=wkKey();if(S.adj[wk]!=null)return;const a=wAvg(0,7),b=wAvg(7,14);if(a==null||b==null)return;
+  const r=a-b;let d=0;
+  if(WHO==="elle"){if(r>-0.1)d=-150;else if(r<-0.8)d=150}else{if(r<0.1)d=200;else if(r>0.5)d=-150}
+  S.adj[wk]=d;if(!d)return;
+  const T=NT();S.nut=S.nut||{};let k=T.kcal+d;if(WHO==="elle")k=Math.max(1600,k);d=k-T.kcal;S.adj[wk]=d;
+  S.nut.kcal=k;S.nut.c=Math.max(100,Math.round(T.c+d/4));$("rt-kcal").value=S.nut.kcal;$("rt-c").value=S.nut.c;
+}
+$("wtp").addEventListener("click",e=>{const b=e.target.closest("[data-wd]");if(b){const v=(Number($("wt-in").value)||0)+Number(b.dataset.wd);$("wt-in").value=Math.round(v*10)/10}});
+$("wt-ok").addEventListener("click",()=>{const v=Math.round((Number(String($("wt-in").value).replace(",","."))||0)*10)/10;if(v<30||v>250)return;S.wt[TD]=v;wtAdjust();save();wtRender();rRender();flash(fr(v)+" kg")});
+wtRender();
+mirror();
 
 const qv=new URLSearchParams(location.search).get("v");
 render();drawW();week();streak();
 if(qv==="eau"||qv==="repas"||qv==="semaine")go(qv);
+if(qv==="backup"){go("semaine");sub("set");setTimeout(()=>{$("b-file").scrollIntoView({block:"center",behavior:"smooth"})},300)}
 }
 </script>
 </body>
