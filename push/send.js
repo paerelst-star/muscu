@@ -10,7 +10,7 @@ const R = {
   lui: [
     ["07:45", "water", "réveil", 500, null],
     ["10:30", "water", "pendant les cours", 750, null],
-    ["12:30", "water", "déjeuner", 1250, null],
+    ["12:15", "water", "déjeuner", 1250, null],
     ["15:30", "water", "après-midi", 1500, null],
     ["17:30", "water", "avant la séance", 1750, [1, 2, 3, 4, 5, 6]],
     ["18:45", "seance", "", 0, [1, 2, 3, 4, 5, 6]],
