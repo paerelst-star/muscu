@@ -413,10 +413,11 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
 .exm .bpair{height:68px;flex:none}
 .exm span{font-size:12.5px;color:var(--soft);line-height:1.35}
 .lmb{height:84px;margin:10px 0 0;display:flex;align-items:center;gap:12px}
-.lmb span{font-size:12.5px;opacity:.7;line-height:1.35}
+.lmb span{font-size:12.5px;opacity:.7;line-height:1.35}.lmb .bpair{height:84px;flex:none}.lmb.wb{height:150px}.lmb.wb .bpair{height:150px}
 #lvfig{height:230px}
 .lvleg{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:12px;color:var(--soft);margin:12px 0 16px}
 .lvleg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.tech{margin:16px 0 0;background:var(--s1);border-radius:22px;padding:14px 18px;text-align:left}.tech summary{cursor:pointer;font-size:14px;color:var(--ink);list-style:none}.tech summary::after{content:" +";color:var(--red)}.tech[open] summary::after{content:" −"}.tech ol{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.5;color:var(--ink2)}.tech li{margin:6px 0}
 .rstage{text-align:center;padding:6px 0 4px}
 .rstage small{font-size:13px;color:var(--soft)}
 .rnum{font-weight:300;font-size:clamp(54px,16vw,72px);color:var(--ink);letter-spacing:-.075em;line-height:1;margin-top:16px}
@@ -580,6 +581,38 @@ const dateOf=i=>{const d=monday();d.setDate(d.getDate()+i);return d};
 const low=s=>s.toLowerCase();
 const stepOf=e=>e&&e[4]?+e[4]:/haltère/i.test(e?e[0]:"")?2:2.5;
 const yt=n=>"https://www.youtube.com/results?search_query="+encodeURIComponent(n.replace(/\(.*?\)/g,"")+" technique exécution");
+const TECH=[
+[/développé couché barre/,["Allonge-toi, les yeux sous la barre, pieds bien à plat au sol.","Serre les omoplates et descends-les vers les fesses : petit creux dans le bas du dos, fesses sur le banc.","Mains un peu plus larges que les épaules. Descends la barre en 2-3 s jusqu'au bas des pecs, coudes à environ 45° du corps (pas collés, pas ouverts à 90°).","Pousse fort en remontant un peu vers les yeux. Souffle en poussant."]],
+[/développé incliné/,["Banc incliné à 30-45°, dos et fesses collés au banc.","Haltères au-dessus des épaules, paumes vers les pieds.","Descends en 3 s jusqu'à sentir l'étirement du haut des pecs, coudes un peu sous les poignets.","Pousse en rapprochant légèrement les haltères en haut, sans les cogner."]],
+[/développé haltères au sol|développé couché haltères/,["Haltères au-dessus de la poitrine, bras tendus, omoplates serrées.","Descends lentement, coudes à 45° du corps, jusqu'à ce que les coudes touchent le sol (ou un peu sous le banc).","Pause d'une demi-seconde en bas, puis pousse fort.","Garde les poignets droits, au-dessus des coudes."]],
+[/écartés/,["Haltères au-dessus de la poitrine, paumes face à face, coudes légèrement pliés.","Ouvre les bras en arc de cercle, comme pour faire un câlin à un arbre, jusqu'à sentir l'étirement des pecs.","Ne plie pas plus les coudes en descendant : ce n'est pas un développé.","Remonte en serrant les pecs, comme si tu rapprochais les bras."]],
+[/pompes/,["Mains un peu plus larges que les épaules, corps droit de la tête aux talons, fesses serrées.","Descends en 2 s, coudes à 45° du corps, jusqu'à frôler le sol avec la poitrine.","Pousse fort sans creuser le dos.","Trop dur ? Genoux au sol. Trop facile ? Pieds surélevés ou descente en 4 s."]],
+[/dips/,["Mains sur deux chaises solides (ou barres), bras tendus, épaules basses.","Penche un peu le buste en avant pour cibler les pecs.","Descends jusqu'à ce que les coudes fassent 90°, pas plus bas si tes épaules tirent.","Remonte en poussant dans les mains."]],
+[/extension triceps poulie|extension à la poulie/,["Face à la poulie, coudes collés au corps, ils ne bougent plus de toute la série.","Pousse la corde vers le bas jusqu'à bras tendus, écarte un peu les mains en bas.","Remonte lentement jusqu'à ce que les avant-bras soient à l'horizontale.","Seuls les avant-bras bougent : si les épaules aident, la charge est trop lourde."]],
+[/au-dessus de la tête/,["Assis ou debout, un haltère tenu à deux mains au-dessus de la tête, dos droit.","Coudes vers le plafond, serrés, pas ouverts sur les côtés.","Descends l'haltère derrière la tête lentement jusqu'à sentir l'étirement du triceps.","Remonte en tendant les bras, sans cambrer."]],
+[/barre au front/,["Allongé, haltères ou barre au-dessus des épaules, bras tendus.","Plie seulement les coudes pour descendre la charge vers le front (ou à côté de la tête).","Les coudes restent pointés vers le plafond, ils ne s'écartent pas.","Remonte en tendant les bras. Descente en 2-3 s."]],
+[/tirage/,["Assis, cuisses calées sous les boudins, buste très légèrement penché en arrière.","Commence par descendre les épaules (loin des oreilles), puis tire la barre vers le haut de la poitrine.","Pense « coudes vers les hanches » : ce sont les dorsaux qui tirent, pas les bras.","Remonte lentement jusqu'à bras tendus pour bien étirer le dos."]],
+[/rowing haltère un bras/,["Une main et un genou sur le banc, dos plat parallèle au sol.","L'haltère pend sous l'épaule, bras tendu.","Tire le coude vers la hanche (pas vers le plafond), l'haltère frôle le corps.","Tiens 1 s en haut en serrant l'omoplate, puis redescends en 2 s."]],
+[/rowing/,["Dos plat, buste penché, abdos serrés.","Tire vers le nombril en serrant les omoplates l'une contre l'autre.","Coudes près du corps, pas d'élan avec le buste.","Redescends lentement jusqu'à bras tendus."]],
+[/face pull/,["Poulie à hauteur du visage, corde, prise mains vers le bas.","Tire la corde vers ton front en écartant les mains, coudes hauts.","Finis comme un « double biceps » : mains à côté des oreilles.","Retour lent. Charge légère : c'est l'arrière d'épaule qui travaille."]],
+[/oiseau/,["Buste penché presque à l'horizontale, dos plat, haltères légers sous la poitrine.","Ouvre les bras sur les côtés, coudes légèrement pliés, jusqu'à l'horizontale.","Pense à pousser les haltères loin de toi, pas à serrer les omoplates.","Redescends en 2 s."]],
+[/curl marteau/,["Debout, haltères le long du corps, paumes face à face (comme un marteau).","Coudes collés aux côtes, ils ne bougent pas.","Monte l'haltère vers l'épaule sans balancer le buste.","Redescends en 2-3 s jusqu'à bras tendu."]],
+[/curl/,["Debout, coudes collés aux côtes, paumes vers l'avant.","Monte la charge en pliant seulement les coudes, sans élan.","Serre le biceps 1 s en haut.","Redescends en 2-3 s jusqu'à bras complètement tendu : c'est là que le muscle travaille le plus."]],
+[/développé épaules/,["Assis dos droit, haltères à hauteur des oreilles, paumes vers l'avant.","Pousse vers le plafond en rapprochant un peu les haltères en haut.","Ne cambre pas : serre les abdos et les fesses.","Redescends jusqu'aux oreilles, pas plus bas."]],
+[/élévations latérales/,["Debout, haltères légers sur les côtés, buste très légèrement penché en avant.","Monte les bras sur les côtés jusqu'à l'horizontale, coudes un peu pliés.","Pense « coudes vers les murs », les mains ne dépassent pas les coudes.","Redescends en 3 s. Pas d'élan : prends plus léger si tu balances."]],
+[/goblet squat/,["Haltère tenu contre la poitrine, pieds un peu plus larges que les hanches, pointes légèrement ouvertes.","Descends comme pour t'asseoir entre tes talons, dos droit, poitrine haute.","Genoux dans l'axe des pieds, descends au moins cuisses parallèles au sol.","Remonte en poussant dans tout le pied."]],
+[/fentes bulgares/,["Pied arrière posé sur un banc, pied avant assez loin devant.","Descends droit vers le bas jusqu'à ce que le genou arrière frôle le sol.","Le genou avant reste dans l'axe du pied.","Remonte en poussant dans le talon avant. Toutes les reps d'une jambe, puis l'autre."]],
+[/roumain/,["Debout, haltères devant les cuisses, genoux légèrement pliés (ils ne bougent plus).","Pousse les fesses loin en arrière, les haltères glissent le long des jambes.","Dos bien plat, descends jusqu'à sentir l'étirement derrière les cuisses (sous les genoux en général).","Remonte en poussant les hanches vers l'avant, serre les fesses en haut."]],
+[/mollets/,["Pointe des pieds sur une marche, talons dans le vide.","Descends les talons le plus bas possible et tiens 1 s en bas.","Monte le plus haut possible sur la pointe des pieds.","Lent et sur toute l'amplitude : les mollets détestent les demi-reps."]],
+[/crunch/,["Allongé ou à genoux face à la poulie.","Enroule le dos comme pour rapprocher les côtes du bassin.","Ne tire pas sur la nuque, le menton reste éloigné de la poitrine.","Souffle à fond en contractant, redescends lentement."]],
+[/relevés de jambes/,["Allongé (ou suspendu), bas du dos collé au sol.","Monte les jambes en enroulant le bassin vers le haut.","Redescends lentement sans que le bas du dos décolle.","Trop dur ? Genoux pliés."]],
+[/planche latérale/,["Coude sous l'épaule, corps aligné, hanches hautes.","Serre les fesses et les abdos.","Ne laisse pas la hanche tomber.","Respire normalement."]],
+[/planche|gainage/,["Coudes sous les épaules, corps droit de la tête aux talons.","Serre les fesses et rentre le nombril.","Ni fesses en l'air, ni dos creusé.","Respire normalement pendant tout le temps."]],
+[/shrug/,["Debout, haltères le long du corps.","Monte les épaules droit vers les oreilles.","Tiens 1 s en haut.","Pas de rotation des épaules, juste haut-bas."]],
+[/pull-over/,["Allongé, un haltère tenu à deux mains au-dessus de la poitrine, bras presque tendus.","Descends l'haltère derrière la tête en arc de cercle.","Arrête-toi quand tu sens l'étirement du dos et des pecs.","Remonte au-dessus de la poitrine."]]];
+function techOf(n){n=(n||"").toLowerCase();const t=TECH.find(x=>x[0].test(n));return t?t[1]:null}
+function techBlock(n,open){const t=techOf(n);if(!t)return"";return`<details class="tech"${open?" open":""}><summary>comment faire</summary><ol>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`}
+
 const demo=n=>`<a class="demo" href="${yt(n)}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7.5-4.5z"/></svg>voir la démo</a>`;
 const dur=p=>Math.round(p.x.reduce((a,e)=>a+nsets(e[1])*(rest(e[2])+45),0)/60);
 
@@ -783,6 +816,7 @@ function render(){
 <div class="idx">${String(i+1).padStart(2,"0")} / ${String(p.x.length).padStart(2,"0")}${e[5]?" · circuit "+({g:"gainage",c:"cardio",b:"bras"}[e[5]]||"")+" (en enchaînant)":""}</div>
 <div class="top"><h3>${esc(low(e[0]))}</h3><span class="sr">${esc(e[1])}</span></div>
 <p class="tip">${esc(e[3])}</p>
+${techBlock(e[0],false)}
 ${(()=>{const b=bodyFor([e[0]]);return`<div class="exm">${b.html}<span>${b.label}</span></div>`})()}
 ${demo(e[0])}
 <div class="sets">${Array.from({length:n},(_,k)=>`<button class="set${st[k]?" on":""}" data-s="${k}" aria-pressed="${!!st[k]}" aria-label="Série ${k+1}">${k+1}</button>`).join("")}<span class="rest">repos ${esc(e[2])}</span></div>
@@ -1014,11 +1048,14 @@ function lmRender(){
 <p class="prev">${prev}</p>
 ${kd==="sec"?`<button class="big" data-a="wgo">go · ${L.cur.r} s</button><div class="lm-row"><button data-a="ok">déjà fait, valider</button></div>`:`<button class="big" data-a="ok">série validée</button>`}
 <div class="lm-row"><button class="ko" data-a="fail">j'ai raté</button><button data-a="swap">${name!==e[0]?"exo d'origine":"remplacer l'exo"}</button>${demo(name).replace('class="demo"','class=""')}</div>
-<p class="tipl">${esc(e[3])}</p></div>`;
+<p class="tipl">${esc(e[3])}</p>${techBlock(name,false)}</div>`;
 }
 function warmView(box,i){const w=defKg(i),a=Math.max(20,Math.round(w*.5/2.5)*2.5),b=Math.max(20,Math.round(w*.75/2.5)*2.5);
   box.innerHTML=top("échauffement")+`<div class="lm-body"><div class="anno">avant de charger</div><h2>échauffement.</h2>
-<p class="tipl" style="margin-top:14px">Ta première vraie série est à ${fr(w)} kg. Deux séries légères avant, pour préparer les épaules et ne pas te blesser.</p>
+<p class="tipl" style="margin-top:14px"><b style="color:var(--ink);font-weight:400">${esc(low(nm(i)))}</b> : ta première vraie série est à ${fr(w)} kg. Deux séries légères avant, pour préparer les articulations et répéter le bon geste.</p>
+${(()=>{const b=bodyFor([nm(i)]);return`<div class="lmb wb" style="justify-content:center">${b.html}<span>${b.label}</span></div>`})()}
+${techBlock(nm(i),true)}
+<div style="text-align:center;margin-top:8px">${demo(nm(i))}</div>
 <div class="ins" style="margin-top:26px"><div class="in"><small>série 1</small><div class="row" style="justify-content:center"><b>10 * ${fr(a)}</b></div><div class="plate">${isBar(nm(i))?plates(a):"kg"}</div></div><div class="in"><small>série 2</small><div class="row" style="justify-content:center"><b>5 * ${fr(b)}</b></div><div class="plate">${isBar(nm(i))?plates(b):"kg"}</div></div></div>
 <button class="big" data-a="warm">échauffement fait</button><div class="lm-row"><button data-a="warm">passer</button></div></div>`}
 function logSet(ok){const d=lday(),p=pos();if(!p)return;const{i,k}=p,f=info(P[L.di].x[i]),kd=kindE(P[L.di].x[i],nm(i));
