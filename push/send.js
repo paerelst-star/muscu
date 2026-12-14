@@ -36,7 +36,7 @@ let sent = {}; try { sent = JSON.parse(fs.readFileSync(sentFile)); } catch (e) {
 for (const k of Object.keys(sent)) if (!k.startsWith(day)) delete sent[k];
 
 // notifs ponctuelles (une seule fois)
-const ONCE = []; // [date, heure, type, profil]
+const ONCE = [["2026-12-14", "11:40", "test", "lui"]]; // [date, heure, type, profil]
 const test = process.env.FORCE === "test";
 webpush.setVapidDetails("mailto:seance@example.com", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
 const subs = JSON.parse(fs.readFileSync(new URL("../subs.json", import.meta.url))).map(x => x.sub ? x : { who: "lui", sub: x });
