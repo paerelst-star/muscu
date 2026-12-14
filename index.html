@@ -1111,7 +1111,7 @@ $("subs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){
 try{const sv=localStorage.getItem("sub");if(sv)sub(sv)}catch(e){}
 // ===== REPAS =====
 S.food=S.food||{};
-const NDEF={lui:{kcal:2800,p:155,c:370,f:75},elle:{kcal:1800,p:100,c:190,f:60}};
+const NDEF={lui:{kcal:2500,p:150,c:310,f:75},elle:{kcal:1800,p:100,c:190,f:60}};
 const NT=()=>Object.assign({},NDEF[WHO||"lui"],S.nut||{});
 const MACS=[["p","protéines","pro"],["c","glucides",""],["f","lipides",""],["fib","fibres",""]];
 const R1=n=>Math.round(n||0);
