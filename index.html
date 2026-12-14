@@ -404,8 +404,10 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
 
 .bfig{--bm:color-mix(in srgb,var(--ink) 13%,var(--bg));--red2:color-mix(in srgb,var(--red) 38%,var(--bg));height:100%;width:auto;overflow:visible}
 .bfig .bbase{fill:color-mix(in srgb,var(--ink) 6%,var(--bg))}
+.bfig .bm{stroke:var(--bg)}.bfig .bbase{pointer-events:none}.bfig g[data-m]{cursor:pointer;transition:fill .3s}
+.msfig{height:210px;margin:0 0 14px}
 .bpair{display:flex;justify-content:center;gap:2px;height:100%}
-.sbody{height:150px;margin:22px auto 0}
+.sbody{height:180px;margin:22px auto 0}
 .sbl{font-size:12.5px;color:var(--soft);text-align:center;margin-top:8px;line-height:1.4;max-width:34ch;margin-inline:auto}
 .exm{display:flex;align-items:center;gap:12px;margin:10px 0 2px}
 .exm .bpair{height:68px;flex:none}
@@ -600,60 +602,170 @@ function daysBar(){$("days").innerHTML=P.map((p,i)=>{const dd=dateOf(i);return`<
 function lastKg(name,before){const a=(S.kg[name]||[]).filter(e=>e.d<before);return a.length?a[a.length-1]:null}
 function todayKg(name,day){const e=(S.kg[name]||[]).find(e=>e.d===day);return e?e.v:null}
 
-// ===== CORPS : muscles travaillés =====
+// ===== ANATOMIE (dessin original, demi-corps gauche, mis en miroir) =====
+const AB={
+ base:`<ellipse cx="100" cy="31" rx="18" ry="23"/><path d="M87 48H113L115 70H85Z"/>`,
+ baseL:`<path d="M100 64H86C76 69 64 71 57 75C48 80 43 89 41 101L43 121C50 123 57 121 62 123L64 141C63 161 64 178 64 193C62 205 60 215 60 225L100 234Z"/>
+<path d="M42 99C37 110 37 130 37 150C35 172 31 202 28 232L25 247C29 257 38 255 40 245L41 233C45 214 51 196 55 176C59 160 59 140 61 122Z"/>
+<path d="M60 222C55 250 55 281 59 312C59 331 57 351 59 373C61 393 63 409 63 419L61 429L84 431L84 417C86 399 88 373 86 351C86 337 90 323 92 309C96 281 98 257 100 237V230Z"/>`,
+ F:{
+  trap_up:`<path d="M87 57C80 66 70 70 62 74L83 75C86 70 87 64 87 57Z"/>`,
+  delt_lat:`<path d="M66 74C54 74 44 82 41 96C40 106 42 114 46 120C48 110 50.5 100 53.5 92C57 84 61.5 78 66 74Z"/>`,
+  delt_ant:`<path d="M68 76C62 78 57 86 54.5 96C52.5 106 52.5 114 54 121C57 114 60 106 61.5 98C62.5 88 65.5 80 68 76Z"/>`,
+  pec_up:`<path d="M99 78C90 76 78 76 70 79C66 81 63 86 62 94C74 92 88 91 99 92Z"/>`,
+  pec_mid:`<path d="M99 93.5C88 92.5 74 93.5 62 95.5C61 99 61 103 62 106C74 112 88 117 99 119Z"/>`,
+  pec_low:`<path d="M99 120.5C88 118.5 74 113.5 62.5 108C63.5 118 66.5 126 72 131C80 136 92 135 99 131Z"/>`,
+  serr:`<path d="M64 124L60 134L68 133L62 142L70 141L64 150L72 148C70 140 69 132 70 125Z"/>`,
+  abs_up:`<rect x="87.5" y="135" width="10.5" height="16" rx="4.5"/><rect x="87.5" y="153" width="10.5" height="16" rx="4.5"/>`,
+  abs_low:`<rect x="87.5" y="171" width="10.5" height="16.5" rx="4.5"/><path d="M87.5 190H98V228C93 223 89 212 87.5 200Z"/>`,
+  obl:`<path d="M66 138C72 142 79 146 85 150V208C78 206 71 200 67 192C65 176 64 156 66 138Z"/>`,
+  bic_long:`<path d="M46 122C42 134 41 148 43 161C45 165 48 165 49 161C49 148 49 134 50 122Z"/>`,
+  bic_short:`<path d="M50.5 122C50.5 134 50.5 148 49.5 161C52 165 56 163 57 157C58 145 57 132 55 120Z"/>`,
+  brach:`<path d="M41 147C37 154 37 163 40 170L44.5 167C42.5 161 41.5 154 41 147Z"/>`,
+  fa_flex:`<path d="M39 173C35 190 32 209 31 228L38.5 230C42 214 46 197 50 181L52 171C47 170 43 170 39 173Z"/>`,
+  quad_vl:`<path d="M62 233C58 257 58 283 62 307C64 315 68 317 70 313C70 291 70 263 71 237Z"/>`,
+  quad_rf:`<path d="M72 234C70 260 70 284 72 300C75 306 80 306 83 300C85 280 85 256 83.5 238C80 234 76 233 72 234Z"/>`,
+  quad_vm:`<path d="M85 270C89 285 89 300 86 313C82 318 77 318 75 312C80 300 83 286 85 270Z"/>`,
+  add:`<path d="M85 237C90 239 96 241 98.5 245C96 262 92 274 86.5 284C86.5 267 86 252 85 237Z"/>`,
+  tib:`<path d="M65 330C63 350 63 371 65 392H71.5C71.5 371 71.5 350 71.5 330Z"/>`,
+  calf_in:`<path d="M79 328C85 340 87 356 85 376L79 380C79 360 77.5 344 75.5 330Z"/>`
+ },
+ B:{
+  trap_up:`<path d="M87 56C80 66 69 72 60 76L77 82C85 78 92 74 100 72V57Z"/>`,
+  trap_mid:`<path d="M100 74C91 77 81 81 64 81C70 90 84 98 100 104Z"/>`,
+  trap_low:`<path d="M100 106C93 111 89 120 87 132C91 140 96 147 100 151Z"/>`,
+  rhomb:`<path d="M84 96C82 107 83 118 85 128C89 118 93 111 97 105C93 101 89 98 84 96Z"/>`,
+  delt_post:`<path d="M64 76C53 76 44 84 41 97C40 107 42 115 46 121C49 110 54 100 60 93C63 88 65 82 64 76Z"/>`,
+  teres:`<path d="M62 94C70 96 77 101 81 109C78 116 72 119 64 120C62 111 61 101 62 94Z"/>`,
+  lats:`<path d="M63 121C70 117 80 119 85 129C90 143 95 159 99 175V198C92 199 84 196 76 190C70 182 64 168 61.5 150C60.5 138 61 128 63 121Z"/>`,
+  lomb:`<path d="M88 182C88 197 90 211 94 225L99 227V180C95 180 91 180 88 182Z"/>`,
+  obl:`<path d="M64 160C66 176 68 190 72 201L80 205C76 191 72 177 68 161Z"/>`,
+  glute_med:`<path d="M64 207C62 215 62 223 64 231C70 223 78 217 86 213C80 207 72 205 64 207Z"/>`,
+  glute_max:`<path d="M64 230C62 245 66 259 76 265C86 269 95 267 99.5 263V215C92 213 84 213 78 217C70 221 66 225 64 230Z"/>`,
+  ham_bf:`<path d="M62 269C60 291 62 311 66 329H74C72 309 72 289 74 269Z"/>`,
+  ham_st:`<path d="M76 269C76 291 76 311 78 329H86C90 309 92 289 94 271C88 269 82 269 76 269Z"/>`,
+  calf_lat:`<path d="M64 336C60 350 62 366 68 376L75.5 374C74 360 74 348 76 336Z"/>`,
+  calf_med:`<path d="M78 336C80 350 82 364 82 378C88 370 90 356 88 342C86 336 82 334 78 336Z"/>`,
+  sol:`<path d="M66 379C66 391 68 401 70 409H82C84 399 84 389 82 381C76 383 70 383 66 379Z"/>`,
+  tri_lat:`<path d="M46 122C42 134 41 148 43 160L50 163C50 150 50 136 52 122Z"/>`,
+  tri_long:`<path d="M52.5 122C52.5 136 52.5 150 54 163L60 158C61.5 145 61.5 134 60 122Z"/>`,
+  tri_med:`<path d="M44 161C44 167 46 171 50 173C54 171 56 167 54.5 164L50 164.5Z"/>`,
+  fa_ext:`<path d="M39 173C35 190 32 209 31 228L38.5 230C42 214 46 197 50 181L52 171C47 170 43 170 39 173Z"/>`
+ }};
+// fiche de chaque muscle : [nom, groupe (pour le volume), rôle]
+const MI={
+ pec_up:["pecs — haut (faisceau claviculaire)","pec","Le haut des pecs, sous la clavicule. Il donne l'effet « pecs remplis » en t-shirt. Il travaille le plus quand tu pousses en montant : développé incliné, pompes pieds surélevés."],
+ pec_mid:["pecs — milieu (faisceau sternal)","pec","La plus grosse partie des pecs. Elle rapproche les bras vers le centre : développé couché, pompes, écartés."],
+ pec_low:["pecs — bas (faisceau abdominal)","pec","Le bas des pecs, qui dessine la ligne sous les pecs. Il travaille quand tu pousses vers le bas : dips, développé décliné, pull-over."],
+ serr:["dentelé antérieur","dos","Les petites « dents » sur les côtes, sous les pecs. Il tient l'omoplate contre la cage thoracique. Il travaille avec les pompes, le pull-over et la planche."],
+ delt_ant:["épaule — avant (deltoïde antérieur)","epa","L'avant de l'épaule. Il lève le bras devant toi et participe à toutes les poussées : développé couché, développé épaules."],
+ delt_lat:["épaule — côté (deltoïde latéral)","epa","Le côté de l'épaule : c'est lui qui donne la carrure (des épaules larges). Il ne grossit vraiment qu'avec les élévations latérales."],
+ delt_post:["épaule — arrière (deltoïde postérieur)","epar","L'arrière de l'épaule. Souvent oublié, il donne une épaule ronde vue de côté et protège tes épaules au développé couché. Face pull et oiseau."],
+ trap_up:["trapèzes — haut","trap","Le haut des trapèzes, entre le cou et l'épaule. Il hausse les épaules : shrugs, et un peu au développé épaules."],
+ trap_mid:["trapèzes — milieu","trap","Le milieu du dos, entre les omoplates. Il serre les omoplates : rowings, face pull, oiseau. Bon pour la posture."],
+ trap_low:["trapèzes — bas","trap","Le bas des trapèzes. Il abaisse les omoplates : utile pour avoir les épaules basses et stables au développé couché."],
+ rhomb:["rhomboïdes","dos","Sous les trapèzes, entre les omoplates. Ils serrent les omoplates : rowings, rowing inversé, face pull. Ils épaississent le dos."],
+ teres:["grand rond et infra-épineux","dos","Sur l'omoplate. Ils aident les dorsaux à tirer et font tourner l'épaule. Ils travaillent aux tirages et aux rowings."],
+ lats:["grands dorsaux","dos","Le plus grand muscle du dos : il donne la forme en V. Il tire les coudes vers les hanches : tirage, tractions, rowing, pull-over."],
+ lomb:["lombaires (érecteurs du rachis)","lomb","Le long de la colonne, en bas du dos. Ils tiennent le dos droit : soulevé de terre roumain, gainage. À protéger, pas à épuiser."],
+ abs_up:["abdos — haut (grand droit)","abs","Le haut de la tablette. Il enroule le buste vers le bassin : crunch, crunch à la poulie."],
+ abs_low:["abdos — bas (grand droit)","abs","Le bas de la tablette, sous le nombril. Il remonte le bassin : relevés de jambes, dead bug, crunch inversé."],
+ obl:["obliques","obl","Les côtés de la taille. Ils tournent et inclinent le buste, et stabilisent le tronc : planche latérale, mountain climbers."],
+ bic_long:["biceps — longue portion (extérieur)","bic","Le chef extérieur du biceps : il donne le « pic » du biceps. Il travaille plus quand le coude est derrière le corps (curl incliné) ou en marteau."],
+ bic_short:["biceps — courte portion (intérieur)","bic","Le chef intérieur du biceps : il donne l'épaisseur vue de face. Il travaille plus en curl concentré, coude devant le corps."],
+ brach:["brachial","bic","Sous le biceps, il le pousse vers le haut et épaissit le bras vu de côté. Curl marteau et curl prise neutre."],
+ fa_flex:["avant-bras (fléchisseurs)","avb","Ils ferment la main et serrent. Ils travaillent à chaque tirage et curl. Curl marteau pour le brachio-radial."],
+ fa_ext:["avant-bras (extenseurs)","avb","Le dessus de l'avant-bras. Ils stabilisent le poignet à chaque exercice."],
+ tri_long:["triceps — longue portion (intérieur)","tri","Le plus gros chef du triceps, à l'intérieur du bras. C'est le seul qui part de l'omoplate : il travaille le plus bras au-dessus de la tête (extension au-dessus de la tête, barre au front)."],
+ tri_lat:["triceps — chef latéral (extérieur)","tri","Le « fer à cheval » visible à l'extérieur du bras. Il travaille le plus coudes le long du corps : extension à la poulie, pompes diamant, dips."],
+ tri_med:["triceps — chef médial","tri","Sous les deux autres, près du coude. Il travaille dans tous les mouvements de triceps, surtout en fin d'extension."],
+ glute_max:["grand fessier","fes","Le plus gros muscle du corps. Il pousse les hanches vers l'avant : pont fessier, hip thrust, fentes, squat profond."],
+ glute_med:["moyen fessier","fes","Le haut et le côté des fesses. Il écarte la jambe et stabilise le bassin : abductions, planche latérale, fentes."],
+ quad_vl:["quadriceps — vaste externe","quad","L'extérieur de la cuisse, qui l'élargit. Squat, presse, fentes."],
+ quad_rf:["quadriceps — droit fémoral","quad","Le milieu de la cuisse. Il croise la hanche : il travaille au squat et quand tu montes les genoux."],
+ quad_vm:["quadriceps — vaste interne","quad","La « goutte d'eau » au-dessus du genou, à l'intérieur. Squat profond, fentes bulgares. Il protège le genou."],
+ add:["adducteurs","quad","L'intérieur de la cuisse. Ils ramènent les jambes : squat sumo, fentes."],
+ ham_bf:["ischios — biceps fémoral (extérieur)","isch","L'arrière de la cuisse, côté extérieur. Soulevé de terre roumain, leg curl."],
+ ham_st:["ischios — semi-tendineux (intérieur)","isch","L'arrière de la cuisse, côté intérieur. Soulevé de terre roumain, pont fessier."],
+ calf_lat:["mollets — jumeau externe","mol","La partie extérieure du mollet. Mollets debout, jambe tendue."],
+ calf_med:["mollets — jumeau interne","mol","La partie intérieure du mollet, la plus visible. Mollets debout, jambe tendue."],
+ calf_in:["mollets — jumeau interne","mol","La partie intérieure du mollet, visible de face. Mollets debout."],
+ sol:["soléaire","mol","Sous les jumeaux. Il travaille surtout genou plié (mollets assis) et en endurance."],
+ tib:["jambier antérieur","mol","Le devant du tibia. Il relève le pied ; il travaille en marchant, en courant et en sautant."]};
+// exercice → chefs (principaux, secondaires)
+function headsOf(n){n=(n||"").toLowerCase();let p=[],s=[];const a=(x,y)=>{p=x;s=y||[]};
+  if(/jumping|montées de genoux|squats sautés|fentes alternées/.test(n))a(["quad_rf","quad_vl","calf_lat","calf_med","calf_in"],["glute_max","tib","delt_lat"]);
+  else if(/mountain/.test(n))a(["abs_low","quad_rf"],["delt_ant","abs_up","obl"]);
+  else if(/latérale/.test(n)&&/planche/.test(n))a(["obl"],["glute_med","abs_up","delt_lat"]);
+  else if(/vacuum/.test(n))a(["abs_low","obl"],[]);
+  else if(/dead bug|relevés de jambes|crunch inversé/.test(n))a(["abs_low"],["abs_up","obl"]);
+  else if(/planche|gainage/.test(n))a(["abs_up","abs_low"],["obl","delt_ant","glute_max"]);
+  else if(/crunch/.test(n))a(["abs_up"],["abs_low","obl"]);
+  else if(/diamant/.test(n))a(["tri_lat","tri_med"],["pec_mid","delt_ant","tri_long"]);
+  else if(/dips/.test(n))a(["pec_low","tri_lat"],["tri_med","tri_long","delt_ant"]);
+  else if(/pieds surélevés|incliné/.test(n))a(["pec_up","delt_ant"],["pec_mid","tri_lat","tri_med"]);
+  else if(/écartés/.test(n))a(["pec_mid"],["pec_up","pec_low","delt_ant"]);
+  else if(/pompes|développé couché|développé haltères au sol/.test(n))a(["pec_mid"],["pec_up","pec_low","delt_ant","tri_lat","tri_med","serr"]);
+  else if(/face pull/.test(n))a(["delt_post","trap_mid"],["rhomb","teres"]);
+  else if(/oiseau/.test(n))a(["delt_post"],["trap_mid","rhomb","teres"]);
+  else if(/shrug/.test(n))a(["trap_up"],["fa_flex"]);
+  else if(/élévations latérales|cercles de bras/.test(n))a(["delt_lat"],["trap_up","delt_ant"]);
+  else if(/ouvertures/.test(n))a(["delt_post","trap_mid"],["rhomb","delt_lat"]);
+  else if(/développé épaules|presse au-dessus|militaire/.test(n))a(["delt_ant"],["delt_lat","tri_lat","tri_med","trap_up"]);
+  else if(/pull-over/.test(n))a(["lats"],["pec_low","serr","tri_long","teres"]);
+  else if(/prise large|traction/.test(n))a(["lats","teres"],["bic_long","bic_short","brach","delt_post","trap_low"]);
+  else if(/prise serrée/.test(n))a(["lats"],["rhomb","trap_mid","bic_short","bic_long","brach"]);
+  else if(/rowing inversé|rowing à la poulie|deux haltères/.test(n))a(["trap_mid","rhomb","lats"],["delt_post","teres","bic_long","bic_short","brach","fa_flex"]);
+  else if(/rowing/.test(n))a(["lats","rhomb"],["trap_mid","teres","delt_post","bic_long","bic_short","brach"]);
+  else if(/curl marteau/.test(n))a(["brach","bic_long"],["fa_flex","bic_short"]);
+  else if(/curl concentré/.test(n))a(["bic_short"],["bic_long","brach"]);
+  else if(/curl/.test(n))a(["bic_long","bic_short"],["brach","fa_flex"]);
+  else if(/abduction/.test(n))a(["glute_med"],["glute_max"]);
+  else if(/kickback élastique|frog|pont fessier|hip thrust/.test(n))a(["glute_max"],["ham_st","ham_bf","glute_med"]);
+  else if(/au-dessus de la tête|barre au front/.test(n))a(["tri_long"],["tri_lat","tri_med"]);
+  else if(/kickback/.test(n))a(["tri_lat","tri_med"],["tri_long"]);
+  else if(/triceps|extension/.test(n))a(["tri_lat","tri_med"],["tri_long"]);
+  else if(/roumain|soulevé/.test(n))a(["ham_bf","ham_st","glute_max"],["lomb","fa_flex","add"]);
+  else if(/sumo/.test(n))a(["add","glute_max","quad_vm"],["quad_vl","quad_rf","ham_st"]);
+  else if(/bulgare|fente/.test(n))a(["glute_max","quad_vm","quad_vl"],["quad_rf","add","glute_med","ham_st"]);
+  else if(/squat|presse/.test(n))a(["quad_vl","quad_vm","quad_rf"],["glute_max","add","lomb","abs_up"]);
+  else if(/mollet/.test(n))a(["calf_lat","calf_med","calf_in"],["sol"]);
+  return{p,s:s.filter(x=>!p.includes(x))}}
+
 const MUS={pec:"pectoraux",epa:"épaules",epar:"arrière d'épaule",bic:"biceps",tri:"triceps",avb:"avant-bras",abs:"abdos",obl:"obliques",dos:"dos",trap:"trapèzes",lomb:"lombaires",fes:"fessiers",quad:"quadriceps",isch:"ischios",mol:"mollets"};
-function musOf(n){n=(n||"").toLowerCase();const P1=[],S1=[];const a=(p,s)=>{P1.push(...p);S1.push(...(s||[]))};
-  if(/cardio|jumping|montées de genoux|squats sautés|fentes alternées/.test(n))a(["quad","fes","mol"],["abs"]);
-  else if(/mountain/.test(n))a(["abs"],["epa","quad"]);
-  else if(/latérale/.test(n)&&/planche/.test(n))a(["obl"],["abs","epa"]);
-  else if(/planche|gainage|vacuum|dead bug/.test(n))a(["abs"],["obl","lomb"]);
-  else if(/crunch|relevés de jambes/.test(n))a(["abs"],["obl"]);
-  else if(/diamant/.test(n))a(["tri","pec"],["epa"]);
-  else if(/pompes|développé couché|développé incliné|développé haltères au sol|écartés|dips/.test(n))a(["pec"],/écartés/.test(n)?["epa"]:["tri","epa"]);
-  else if(/oiseau|face pull/.test(n))a(["epar"],["trap","dos"]);
-  else if(/shrug/.test(n))a(["trap"],["avb"]);
-  else if(/élévations latérales|cercles de bras|ouvertures/.test(n))a(["epa"],["trap"]);
-  else if(/développé épaules|presse au-dessus|militaire/.test(n))a(["epa"],["tri","trap"]);
-  else if(/tirage|rowing|traction|pull-over/.test(n))a(["dos"],/pull-over/.test(n)?["pec","tri"]:["bic","epar","trap"]);
-  else if(/curl marteau/.test(n))a(["bic","avb"]);
-  else if(/curl/.test(n))a(["bic"],["avb"]);
-  else if(/kickback élastique|abduction|frog|pont fessier|hip thrust/.test(n))a(["fes"],["isch"]);
-  else if(/triceps|barre au front|extension|kickback/.test(n))a(["tri"]);
-  else if(/roumain|soulevé/.test(n))a(["isch","fes"],["lomb"]);
-  else if(/squat|fente|presse/.test(n))a(["quad","fes"],["isch","abs"]);
-  else if(/mollet/.test(n))a(["mol"]);
-  return{p:[...new Set(P1)],s:[...new Set(S1)].filter(x=>!P1.includes(x))}}
-const BSH={
- base:`<circle cx="50" cy="13" r="8.5"/><rect x="45" y="19" width="10" height="9" rx="3"/><path d="M33 29Q50 25 67 29L71 46Q66 70 62 96L61 106H39L38 96Q34 70 29 46Z"/>`,
- baseL:`<path d="M31 31Q22 33 21 50L17 78Q15 92 17 99H23Q26 85 28 72L33 50Z"/><ellipse cx="19.5" cy="104" rx="3.6" ry="5"/><path d="M39 100L50 104L49.5 150L47.5 190H40L37 152Q33.5 128 36 108Z"/><ellipse cx="43.5" cy="195" rx="5.5" ry="3"/>`,
- F:{epa:`<ellipse cx="30.5" cy="38" rx="6.5" ry="7.5"/>`,pec:`<path d="M49 34Q38 32 33.5 41Q33 52 40 55.5Q47 57 49 53.5Z"/>`,bic:`<ellipse cx="25.5" cy="55" rx="4" ry="9" transform="rotate(12 25.5 55)"/>`,avb:`<ellipse cx="21" cy="79" rx="3.6" ry="11" transform="rotate(8 21 79)"/>`,
-   abs:`<rect x="44.3" y="58" width="5" height="8.6" rx="2"/><rect x="44.3" y="68" width="5" height="8.6" rx="2"/><rect x="44.3" y="78" width="5" height="8.6" rx="2"/><rect x="44.6" y="88" width="4.7" height="7" rx="2"/>`,
-   obl:`<path d="M37.5 58Q41 60 42.8 62V90Q38.8 86 37 76Z"/>`,quad:`<path d="M38.5 107Q46 104.5 48.2 110Q49.2 130 46.3 148Q40.5 150.5 38.6 141Q35.3 123 38.5 107Z"/>`,mol:`<ellipse cx="41.2" cy="170" rx="3.6" ry="13"/>`},
- B:{epar:`<ellipse cx="30.5" cy="38" rx="6.5" ry="7.5"/>`,dos:`<path d="M44 41Q35 43 33.5 51Q35 66 42 76L49 80V61Z"/>`,tri:`<ellipse cx="25.5" cy="55" rx="4" ry="9" transform="rotate(12 25.5 55)"/>`,avb:`<ellipse cx="21" cy="79" rx="3.6" ry="11" transform="rotate(8 21 79)"/>`,
-   fes:`<ellipse cx="43.2" cy="108" rx="7.4" ry="8.6"/>`,isch:`<path d="M37.4 118.5Q45 116 48.2 120L47.3 148Q41.5 150.5 38.3 142Z"/>`,mol:`<ellipse cx="41.3" cy="168" rx="4.9" ry="12"/>`},
- BC:{trap:`<path d="M50 23L39.5 32.5L44.5 40.5L50 60L55.5 40.5L60.5 32.5Z"/>`,lomb:`<rect x="44" y="80" width="12" height="13" rx="3"/>`}};
-const MIR=s=>`<g transform="matrix(-1 0 0 1 100 0)">${s}</g>`;
-function bodyFig(side,col){const L=side==="F"?BSH.F:BSH.B;let m="";
-  for(const k in L){const c=col(k);m+=`<g style="fill:${c}" data-m="${k}">${L[k]}${MIR(L[k])}</g>`}
-  if(side==="B")for(const k in BSH.BC){m+=`<g style="fill:${col(k)}" data-m="${k}">${BSH.BC[k]}</g>`}
-  return`<svg viewBox="8 2 84 198" class="bfig" role="img" aria-label="${side==="F"?"face":"dos"}"><g class="bbase">${BSH.base}${BSH.baseL}${MIR(BSH.baseL)}</g><g stroke="var(--bg)" stroke-width=".7">${m}</g></svg>`}
-function bodyPair(col){return`<div class="bpair">${bodyFig("F",col)}${bodyFig("B",col)}</div>`}
-function bodyFor(names){const p=new Set(),s=new Set();names.forEach(n=>{const o=musOf(n);o.p.forEach(x=>p.add(x));o.s.forEach(x=>s.add(x))});
-  return{p,s,html:bodyPair(k=>p.has(k)?"var(--red)":s.has(k)?"var(--red2)":"var(--bm)"),label:[...p].map(k=>MUS[k]).join(" · ")+(s.size?`<span style="opacity:.55"> · ${[...s].filter(k=>!p.has(k)).map(k=>MUS[k]).join(" · ")}</span>`:"")}}
-// volume : séries par muscle sur 7 jours
+const MIR=s=>`<g transform="matrix(-1 0 0 1 200 0)">${s}</g>`;
+function bodyFig(side,col,big){const L=AB[side];let m="";
+  for(const k in L)m+=`<g style="fill:${col(k)}" data-m="${k}">${L[k]}${MIR(L[k])}</g>`;
+  return`<svg viewBox="22 4 156 432" class="bfig${big?" bbig":""}" role="img" aria-label="${side==="F"?"de face":"de dos"}"><g class="bbase">${AB.base}${AB.baseL}${MIR(AB.baseL)}</g><g class="bm" stroke-width="${big?1.1:1.6}" stroke-linejoin="round">${m}</g></svg>`}
+function bodyPair(col,big){return`<div class="bpair">${bodyFig("F",col,big)}${bodyFig("B",col,big)}</div>`}
+const hName=h=>MI[h][0];
+function bodyFor(names,big){const p=new Set(),s=new Set();names.forEach(n=>{const o=headsOf(n);o.p.forEach(x=>p.add(x));o.s.forEach(x=>s.add(x))});[...p].forEach(x=>s.delete(x));
+  const short=h=>MI[h][0].replace(/ \(.*\)/,"");
+  if(names.length>1){const gp=[...new Set([...p].map(h=>MI[h][1]))],gs=[...new Set([...s].map(h=>MI[h][1]))].filter(x=>!gp.includes(x));
+    return{p,s,html:bodyPair(k=>p.has(k)?"var(--red)":s.has(k)?"var(--red2)":"var(--bm)",big),label:gp.map(k=>MUS[k]).join(" · ")+(gs.length?`<span style="opacity:.55"> · ${gs.map(k=>MUS[k]).join(" · ")}</span>`:"")+`<br><span style="opacity:.55;font-size:11.5px">touche un muscle pour sa fiche</span>`}}
+  return{p,s,html:bodyPair(k=>p.has(k)?"var(--red)":s.has(k)?"var(--red2)":"var(--bm)",big),label:[...p].map(short).join(" · ")+(s.size?`<span style="opacity:.55"> · ${[...s].map(short).join(" · ")}</span>`:"")}}
 const LV=[[0,"repos","var(--bm)"],[1,"léger","#f5b942"],[6,"correct","#4da3ff"],[10,"optimal","#30c46c"],[21,"beaucoup","#a970ff"]];
 function lvOf(v){let r=LV[0];for(const l of LV)if(v>=l[0]&&(v>0||l[0]===0))r=l;return r}
-function weekSets(){const v={};Object.keys(MUS).forEach(k=>v[k]=0);
+function weekHeads(){const v={};Object.keys(MI).forEach(k=>v[k]=0);const g={};Object.keys(MUS).forEach(k=>g[k]=0);
   for(let k=0;k<7;k++){const dt=new Date();dt.setDate(dt.getDate()-k);const d=dk(dt),pd=P[(dt.getDay()+6)%7];if(!pd)continue;
     pd.x.forEach((e,i)=>{const lg=((S.sets[d]||{})[i]||[]).filter(z=>!z.sk).length,dn=((S.done[d]||{})[i]||[]).filter(Boolean).length,n=Math.max(lg,dn);if(!n)return;
-      const name=((S.swap[d]||{})[i])||e[0],o=musOf(name);o.p.forEach(m=>v[m]+=n);o.s.forEach(m=>v[m]+=n/2)})}
-  return v}
-function lvRender(){const v=weekSets(),ks=Object.keys(MUS).sort((a,b)=>v[b]-v[a]);
-  $("lvfig").innerHTML=bodyPair(k=>lvOf(v[k])[2]);
+      const o=headsOf(((S.swap[d]||{})[i])||e[0]);o.p.forEach(h=>v[h]+=n);o.s.forEach(h=>v[h]+=n/2);
+      const gp=new Set(o.p.map(h=>MI[h][1])),gs=new Set(o.s.map(h=>MI[h][1]).filter(x=>!gp.has(x)));gp.forEach(x=>g[x]+=n);gs.forEach(x=>g[x]+=n/2)})}
+  return{v,g}}
+function lvRender(){const{v,g}=weekHeads(),ks=Object.keys(MUS).sort((a,b)=>g[b]-g[a]);
+  $("lvfig").innerHTML=bodyPair(k=>lvOf(v[k])[2],true);
   $("lvleg").innerHTML=LV.slice(1).map(l=>`<span><i style="background:${l[2]}"></i>${l[1]}${l[0]===10?" (10-20)":""}</span>`).join("");
-  $("lvlist").innerHTML=ks.map(k=>{const x=Math.round(v[k]*2)/2,l=lvOf(x);return`<div class="mac"><span>${MUS[k]}</span><div class="bar"><i style="width:${Math.min(100,x/20*100)}%;background:${l[2]}"></i></div><span class="v">${fr(x)} <small>· ${l[1]}</small></span></div>`}).join("");
-  const low=ks.filter(k=>v[k]<6&&!["avb","obl","lomb","epar"].includes(k)).map(k=>MUS[k]);
-  $("lvmsg").textContent=Object.values(v).every(x=>!x)?"Valide tes séries pendant la semaine : le mannequin se colore selon le travail de chaque muscle.":low.length?"Pour grossir, vise 10 à 20 séries par muscle et par semaine. Encore un peu juste : "+low.slice(0,4).join(", ")+".":"Tous tes gros muscles sont dans la zone qui fait grossir. Continue comme ça."}
+  $("lvlist").innerHTML=ks.map(k=>{const x=Math.round(g[k]*2)/2,l=lvOf(x);return`<div class="mac"><span>${MUS[k]}</span><div class="bar"><i style="width:${Math.min(100,x/20*100)}%;background:${l[2]}"></i></div><span class="v">${fr(x)} <small>· ${l[1]}</small></span></div>`}).join("");
+  const low=ks.filter(k=>g[k]<6&&!["avb","obl","lomb","epar"].includes(k)).map(k=>MUS[k]);
+  $("lvmsg").textContent=Object.values(g).every(x=>!x)?"Valide tes séries pendant la semaine : le mannequin se colore selon le travail de chaque partie de muscle. Touche un muscle pour sa fiche.":low.length?"Pour grossir, vise 10 à 20 séries par muscle et par semaine. Encore un peu juste : "+low.slice(0,4).join(", ")+". Touche un muscle pour voir quels exos le ciblent.":"Tous tes gros muscles sont dans la zone qui fait grossir. Continue comme ça."}
+function muscleSheet(h){const m=MI[h];if(!m)return;const{v}=weekHeads(),x=Math.round(v[h]*2)/2,l=lvOf(x);
+  const ex=[];const seen=new Set();P.forEach(pd=>pd.x.forEach(e=>{if(seen.has(e[0]))return;const o=headsOf(e[0]);if(o.p.includes(h)||o.s.includes(h)){seen.add(e[0]);ex.push([e[0],o.p.includes(h),pd.d])}}));
+  ex.sort((a,b)=>b[1]-a[1]);
+  rOpen(`<div class="msfig">${bodyPair(k=>k===h?"var(--red)":"var(--bm)",true)}</div><h3>${esc(m[0])}</h3><p style="font-size:15px;line-height:1.5;color:var(--ink2)">${esc(m[2])}</p>
+  <div class="mac" style="margin:14px 0 6px"><span>cette semaine</span><div class="bar"><i style="width:${Math.min(100,x/20*100)}%;background:${l[2]}"></i></div><span class="v">${fr(x)} <small>séries · ${l[1]}</small></span></div>
+  ${ex.length?`<div class="sec" style="margin-top:18px"><span>dans ton programme</span></div>`+ex.map(z=>`<div class="it"><div><b>${esc(low(z[0]))}</b><small>${z[1]?"cible principale":"travaille aussi"} · ${esc(low(z[2]))}</small></div><span class="anno" style="color:${z[1]?"var(--red)":"var(--soft)"}">${z[1]?"●":"○"}</span></div>`).join(""):`<p class="tipl" style="text-align:left">Aucun exercice de ton programme ne le cible pour l'instant.</p>`}
+  <button class="rbtn alt" id="rno">fermer</button>`)}
+document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".bfig g[data-m]");if(!g)return;if(g.closest("#rsheet")&&!g.closest(".msfig"))return;e.stopPropagation();muscleSheet(g.dataset.m)},true);
 
 function render(){
   startLabel();
