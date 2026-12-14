@@ -1,4 +1,4 @@
-const V="seance-v12";
+const V="seance-v13";
 const FILES=["./","index.html","manifest.webmanifest","icons/icon-192.png","icons/icon-512.png","icons/apple-touch-icon.png","icons/badge-96.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!=="seance-state").map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
