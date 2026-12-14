@@ -463,6 +463,7 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
     <label class="ract big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>photo de l'assiette<small>l'IA estime tout</small><input type="file" accept="image/*" id="rcam"></label>
     <button class="ract" id="rtxt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>écrire<small>« 200 g de steak »</small></button>
   </div>
+  <button class="ract" id="rcoach" style="width:100%;min-height:64px;margin-top:6px;flex-direction:row;justify-content:flex-start;align-items:center;gap:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg><span>que manger ?<small style="display:block">frigo, resto, envie… l'IA te conseille</small></span></button>
   <textarea class="rnote" id="rnote" rows="1" placeholder="précision (facultatif) : 250 g de poulet…"></textarea>
   <div class="sec"><span>déjà mangé · en un geste</span></div>
   <div class="recents" id="rrec"></div>
@@ -1125,6 +1126,52 @@ try{$("rkey").value=localStorage.getItem("gem-key")||""}catch(_){}
 $("rkey").addEventListener("change",e=>{try{localStorage.setItem("gem-key",e.target.value.trim())}catch(_){}flash("clé enregistrée")});
 {const T=NT();[["kcal","rt-kcal"],["p","rt-p"],["c","rt-c"],["f","rt-f"]].forEach(([k,id])=>{$(id).value=T[k];$(id).addEventListener("change",e=>{S.nut=S.nut||{};const v=Number(e.target.value);if(v>0)S.nut[k]=v;else delete S.nut[k];save();rRender()})})}
 rRender();
+// ----- coach : que manger ? -----
+async function gemCall(parts,schema){
+  let key="";try{key=localStorage.getItem("gem-key")||""}catch(_){}
+  if(!key)throw new Error("NOKEY");
+  const body=JSON.stringify({contents:[{parts}],generationConfig:{responseMimeType:"application/json",responseSchema:schema,temperature:.5}});
+  let err="";
+  for(const m of["gemini-3.5-flash","gemini-3.5-flash-lite","gemini-3-flash-preview","gemini-3.5-flash-lite"]){
+    try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":key},body});
+      if(!r.ok){const j=await r.json().catch(()=>({}));err=r.status+" "+((j.error&&j.error.message)||"");if(r.status===403||(r.status===400&&/key/i.test(err)))break;continue}
+      const j=await r.json();return JSON.parse(j.candidates[0].content.parts.map(p=>p.text||"").join(""));
+    }catch(x){err=String(x&&x.message||x)}
+  }
+  throw new Error(err);
+}
+let CIMG=null,CIDEAS=[];
+const CSCH={type:"OBJECT",properties:{reponse:{type:"STRING"},idees:{type:"ARRAY",items:{type:"OBJECT",properties:{nom:{type:"STRING"},detail:{type:"STRING"},kcal:{type:"NUMBER"},proteines:{type:"NUMBER"},glucides:{type:"NUMBER"},lipides:{type:"NUMBER"}},required:["nom","detail","kcal","proteines","glucides","lipides"]}}},required:["reponse","idees"]};
+function cOpen(){CIMG=null;rOpen(`<h3>que manger ?</h3><p>Dis-moi ce que tu as dans le frigo, le resto où tu vas, ou ton envie. Je te propose des repas qui collent à ce qu'il te reste aujourd'hui.</p>
+  <div class="recents" style="margin:12px 0 4px">${["J'ai juste un cordon bleu","Je vais au resto japonais","Je vais au McDo","Collation avant de dormir","Idée de petit-déj rapide"].map(x=>`<button data-cq="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+  <textarea class="rnote" id="cq" rows="3" placeholder="ex : j'ai des œufs, du riz et une boîte de thon"></textarea>
+  <label class="rbtn alt" style="display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer" id="cphl">📷 ajouter une photo (frigo, menu…)<input type="file" accept="image/*" id="cph" style="position:absolute;inset:0;opacity:0"></label>
+  <button class="rbtn" id="cgo">demander</button><button class="rbtn alt" id="rno">annuler</button>`);}
+async function cAsk(q){
+  q=(q||"").trim();if(!q&&!CIMG)return;
+  const T=NT(),t=dayTot(TD),h=new Date().getHours(),img=CIMG;
+  rOpen(`${img?`<img class="rphoto" src="${img}" alt="">`:""}<div class="rload"><i></i>je réfléchis à ton repas…</div>`);
+  const goal=WHO==="elle"?"perdre du gras et affiner sa silhouette en gardant son muscle":"prendre du muscle (prise de masse propre, objectif 100 kg au développé couché)";
+  const prompt=`Tu es un coach nutrition sympa et direct, tu tutoies, tu réponds en français. Objectif de la personne : ${goal}. Il est ${h}h. Objectifs du jour : ${T.kcal} kcal, ${T.p} g protéines, ${T.c} g glucides, ${T.f} g lipides. Déjà mangé aujourd'hui : ${R1(t.kcal)} kcal, ${R1(t.p)} g protéines, ${R1(t.c)} g glucides, ${R1(t.f)} g lipides. Il reste donc environ ${R1(T.kcal-t.kcal)} kcal et ${R1(T.p-t.p)} g de protéines.
+Sa question : « ${q||"que puis-je manger avec ça ?"} »${img?" Une photo est jointe (frigo, placard, menu de resto ou plat) : base-toi dessus.":""}
+Règles : propose 1 à 3 idées concrètes et réalistes avec ce qu'il a vraiment (s'il dit qu'il n'a qu'un aliment, propose comment le compléter avec des basiques qu'on a presque toujours : pâtes, riz, pain, œufs, fromage blanc, lait, conserves, ou dis ce qu'il faudrait acheter). Au resto, cite des plats précis de ce type de resto et ce qu'il faut éviter. Donne pour chaque idée la portion en grammes dans "detail" (1 phrase), et des valeurs nutritionnelles réalistes pour la portion (tables Ciqual). "reponse" : 2 à 3 phrases max, conseil direct, pas de blabla, pas de liste.`;
+  const parts=[{text:prompt}];if(img)parts.push({inline_data:{mime_type:"image/jpeg",data:img.split(",")[1]}});
+  try{const o=await gemCall(parts,CSCH);CIDEAS=o.idees||[];
+    rOpen(`<h3>mon conseil</h3><p style="font-size:15px;color:var(--ink2);line-height:1.5">${esc(o.reponse||"")}</p>
+    ${CIDEAS.map((y,i)=>`<div class="it"><div><b>${esc(y.nom)}</b><small>${esc(y.detail||"")}<br>${R1(y.kcal)} kcal · ${R1(y.proteines)} g prot · ${R1(y.glucides)} g gluc · ${R1(y.lipides)} g lip</small></div><button class="rbtn alt" data-ci="${i}" style="margin:0;min-height:40px;width:auto;padding:0 16px;font-size:14px">je mange ça</button></div>`).join("")}
+    <button class="rbtn alt" id="cagain">autre question</button><button class="rbtn alt" id="rno">fermer</button>`);
+  }catch(e){const m=String(e.message||e);
+    if(m==="NOKEY"){$("rsetp").open=true;return rOpen(`<h3>il manque la clé IA.</h3><p>Colle ta clé dans réglages repas, en bas de l'onglet.</p><button class="rbtn" id="rno">ok</button>`)}
+    rOpen(`<h3>l'IA ne répond pas.</h3><p>Vérifie ta connexion, ou réessaie dans une minute.</p><p style="font-size:12px">${esc(m.slice(0,160))}</p><button class="rbtn alt" id="cagain">réessayer</button><button class="rbtn alt" id="rno">fermer</button>`)}
+}
+$("rcoach").addEventListener("click",cOpen);
+$("rsin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.cq){$("cq").value=b.dataset.cq;return}
+  if(b.id==="cgo")return cAsk($("cq").value);
+  if(b.id==="cagain")return cOpen();
+  if(b.dataset.ci!=null){const y=CIDEAS[+b.dataset.ci];if(!y)return;RD={plat:y.nom,confiance:"haute",conseil:"",items:[{n:y.nom,g:100,kcal:y.kcal,p:y.proteines,c:y.glucides,f:y.lipides,fib:0}]};RD.items[0].n=y.nom+" (portion en %)";RIMG=null;return rShow()}});
+$("rsin").addEventListener("change",async e=>{if(e.target.id!=="cph")return;const f=e.target.files&&e.target.files[0];if(!f)return;try{CIMG=await rImg(f);$("cphl").firstChild.textContent="📷 photo ajoutée ✓ "}catch(_){}});
+
 // ----- poids -----
 S.wt=S.wt||{};S.adj=S.adj||{};
 const wAvg=(from,to)=>{const v=[];for(let k=from;k<to;k++){const d=new Date();d.setDate(d.getDate()-k);const x=S.wt[dk(d)];if(x)v.push(x)}return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
