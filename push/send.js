@@ -43,7 +43,7 @@ let sent = {}; try { sent = JSON.parse(fs.readFileSync(sentFile)); } catch (e) {
 for (const k of Object.keys(sent)) if (!k.startsWith(day)) delete sent[k];
 
 // notifs ponctuelles (une seule fois)
-const ONCE = []; // [date, heure, type, profil]
+const ONCE = [["2027-01-25", "08:00", "crea", "lui"]]; // [date, heure, type, profil]
 const test = process.env.FORCE === "test";
 webpush.setVapidDetails("mailto:seance@example.com", process.env.VAPID_PUBLIC, process.env.VAPID_PRIVATE);
 const subs = JSON.parse(fs.readFileSync(new URL("../subs.json", import.meta.url))).map(x => x.sub ? x : { who: "lui", sub: x });
@@ -53,6 +53,7 @@ for (const who of Object.keys(R)) {
   if (!test) for (const [d, h, k, w] of ONCE) { const [a, b] = h.split(":").map(Number), t = a * 60 + b; if ((w || "lui") === who && d === day && now >= t && now < t + 60 && !sent[day + " " + who + " " + h]) due.push([h, k]); }
   for (const [h, kind, label, exp] of due) {
     const msg = kind === "test" ? { title: "séance.", body: "Test : les notifications marchent 💪", url: "./" }
+      : kind === "crea" ? { kind, tag: "crea", url: "./?v=repas", title: "💊 c'est le moment de la créatine", body: "Tes bases sont posées : commence la créatine monohydrate, 3 à 5 g par jour. Préviens Claude pour mettre l'ajustement des calories en pause 4 semaines." }
       : kind === "seance" ? { kind, tag: "seance", url: "./", motiv: MOTIV[new Date().getDate() % MOTIV.length], title: "💪 ta séance", body: "Ouvre l'appli pour voir ta séance." }
       : kind === "prot" ? { kind, tag: "prot", url: "./?v=repas", title: "🥩 tes protéines", body: "Ouvre l'appli pour voir ce qu'il te manque." }
       : kind === "poids" ? { kind, tag: "poids", url: "./?v=repas", title: "⚖️ pesée de la semaine", body: "À jeun, après les toilettes, avant de boire. Note-le dans repas." }
