@@ -99,6 +99,7 @@ main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top))
 </style>
 <section id="v-seance">
   <div class="days" id="days" aria-label="Jours"></div>
+  <div id="sleepc"></div>
   <div class="stage">
     <small id="s-day"></small>
     <h1 id="s-title"></h1>
@@ -445,6 +446,18 @@ button:active,.ract:active,.add:active{transform:scale(.94)}
 .snack button{background:color-mix(in srgb,var(--bg) 18%,transparent);color:var(--bg);border-radius:99px;padding:0 16px;min-height:36px;font-size:14px}
 .log li .wx{margin-left:12px;width:32px;height:32px;min-height:32px;border-radius:50%;background:var(--s1);color:var(--soft);font-size:13px;padding:0;display:inline-grid;place-items:center}
 #confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
+.mobi{display:flex;width:100%;align-items:center;gap:14px;text-align:left;background:var(--s1);border-radius:22px;padding:12px 16px;margin:0 0 6px;min-height:62px}
+.mobi i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--bg);color:var(--soft)}
+.mobi.on i{background:var(--red);color:#fff}.mobi.on b{opacity:.55}
+.mobi b{display:block;font-weight:400;font-size:15px;color:var(--ink)}.mobi small{font-size:12.5px;color:var(--soft)}
+#lmel.warn{color:#ff9f0a}#lmel.over{color:var(--red)}
+.tempo{font-size:12px;color:var(--red);opacity:.85}
+.slp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.slp button{background:var(--bg);border-radius:99px;min-height:44px;font-size:14px;color:var(--ink)}
+.slp button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sleep{margin-top:14px}
+.pb{font-style:normal;font-size:11px;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.pb.ok{background:color-mix(in srgb,#30c46c 18%,transparent);color:#1f9d55}.pb.lo{background:color-mix(in srgb,#ff9f0a 20%,transparent);color:#c77700}
 .rstage{text-align:center;padding:6px 0 4px}
 .rstage small{font-size:13px;color:var(--soft)}
 .rnum{font-weight:300;font-size:clamp(54px,16vw,72px);color:var(--ink);letter-spacing:-.075em;line-height:1;margin-top:16px}
@@ -845,6 +858,7 @@ function muscleSheet(h){const m=MI[h];if(!m)return;const{v}=weekHeads(),x=Math.r
 document.addEventListener("click",e=>{const g=e.target.closest&&e.target.closest(".bfig g[data-m]");if(!g)return;if(g.closest("#rsheet")&&!g.closest(".msfig"))return;e.stopPropagation();muscleSheet(g.dataset.m)},true);
 
 function render(){
+  try{sleepCard()}catch(e){}
   startLabel();
   const p=P[cur],day=dk(dateOf(cur)),dn=S.done[day]||{};
   $("s-day").textContent=low(p.d)+" "+dateOf(cur).getDate()+(cur===TI?" · aujourd'hui":"");
@@ -1063,11 +1077,14 @@ function defReps(i){const f=info(P[L.di].x[i]);const lg=logs(i).filter(z=>!z.sk)
 function openLive(di){L={on:true,day:null,di,rest:null,fail:null,sum:false,str:null,warm:{},adj:{},extra:0,cur:{}};const d=lday();if(!S.lstart[d]){S.lstart[d]=Date.now();save()}
   $("lm").classList.add("show");document.body.style.overflow="hidden";unlock();
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(x=>wl=x).catch(()=>{})}catch(e){}
-  clearInterval(elT);elT=setInterval(()=>{const el=$("lmel");if(el)el.textContent=elapsed()},1000);
+  clearInterval(elT);elT=setInterval(()=>{const el=$("lmel");if(el){el.textContent=elapsed();const m=elMin();el.className=m>=90?"over":m>=75?"warn":"";
+    if(m>=75&&!L.al75){L.al75=1;flash("75 min · garde l'essentiel");try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}}
+    if(m>=90&&!L.al90){L.al90=1;flash("1 h 30 · termine et rentre récupérer")}}},1000);
   if(!pos())endPhase();lmRender()}
 function closeLive(){clearInterval(L.st);clearInterval(L.wt);L.work=null;L.on=false;$("lm").classList.remove("show");document.body.style.overflow="";clearInterval(elT);clearInterval(L.rt);closeSheet();try{wl&&wl.release()}catch(e){}render();week()}
+const elMin=()=>Math.floor((Date.now()-(S.lstart[lday()]||Date.now()))/60000);
 const elapsed=()=>{const ms=Date.now()-(S.lstart[lday()]||Date.now()),m=Math.floor(ms/60000);return(m>=60?Math.floor(m/60)+" h ":"")+String(m%60).padStart(m>=60?2:1,"0")+":"+String(Math.floor(ms/1000)%60).padStart(2,"0")};
-const top=(lbl)=>{const t=totals();return`<div class="lm-top"><button data-a="close" aria-label="Fermer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span><b id="lmel">${elapsed()}</b></span><span>${lbl}</span></div><div class="lm-bar"><i style="width:${t.t?t.d/t.t*100:0}%"></i></div>`};
+const top=(lbl)=>{const t=totals();return`<div class="lm-top"><button data-a="close" aria-label="Fermer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button><span><b id="lmel" class="${elMin()>=90?"over":elMin()>=75?"warn":""}">${elapsed()}</b></span><span>${lbl}</span></div><div class="lm-bar"><i style="width:${t.t?t.d/t.t*100:0}%"></i></div>`};
 function lmRender(){
   const box=$("lmin"),x=P[L.di].x;
   if(L.sum)return sumView(box);
@@ -1076,6 +1093,7 @@ function lmRender(){
   if(L.work)return workView(box);
   const p=pos();if(!p){endPhase();return L.str?strView(box):sumView(box)}
   const i=p.i,k=p.k,e=x[i],f=info(e),name=nm(i),kd=kindE(e,name),circ=!!e[5];
+  if(i===0&&k===0&&!L.mob&&!logs(0).length)return mobView(box);
   if(i===0&&k===0&&kd==="kg"&&!L.warm[i]&&defKg(i)>=30)return warmView(box,i);
   if(L.cur.i!==i||L.cur.k!==k)L.cur={i,k,kg:defKg(i),r:defReps(i)};
   const lg=logs(i);
@@ -1086,7 +1104,7 @@ function lmRender(){
   const unitL=f.unit==="s"?"secondes":"reps";
   box.innerHTML=top(`exo <b>${i+1}</b>/${x.length}`)+`<div class="lm-body">
 <div class="anno">${String(i+1).padStart(2,"0")} / ${String(x.length).padStart(2,"0")}${name!==e[0]?" · remplacement":""}</div>
-<h2>${esc(low(name))}</h2>${(()=>{const b=bodyFor([name],true);return`<div class="lmb wb">${b.html}</div><p class="sbl" style="margin-top:6px">${b.label}</p>`})()}
+<h2>${esc(low(name))}</h2>${(()=>{const b=bodyFor([name],true);return`<div class="lmb wb">${b.html}</div><p class="sbl" style="margin-top:6px">${b.label}${kd!=="sec"?`<br><span class="tempo">3 s en descente · 1 s serré en haut · pense au muscle en rouge</span>`:""}</p>`})()}
 <div class="dims"><span class="dim anno">${circ?"circuit · tour":"série"} ${k+1} sur ${f.n}</span><span class="dim anno">objectif ${tgt}${/bras|jambe/.test(e[1])?" / "+e[1].split("/")[1].trim():""}</span></div>
 <div class="lm-dots">${dots}</div>
 <div class="ins">${kd==="kg"?`<div class="in"><small>charge</small><div class="row"><button data-a="kg" data-d="${-stepOf(e)}" aria-label="Moins">−</button><b>${fr(L.cur.kg)}</b><button data-a="kg" data-d="${stepOf(e)}" aria-label="Plus">+</button></div><div class="plate">${isBar(name)?plates(L.cur.kg):"kg"}</div></div>`:""}
@@ -1096,6 +1114,25 @@ ${kd==="sec"?`<button class="big" data-a="wgo">go · ${L.cur.r} s</button><div c
 <div class="lm-row"><button class="ko" data-a="fail">j'ai raté</button><button data-a="swap">${name!==e[0]?"exo d'origine":"remplacer l'exo"}</button>${demo(name).replace('class="demo"','class=""')}</div>
 <p class="tipl">${esc(e[3])}</p>${techBlock(name,false)}</div>`;
 }
+// ===== conseils vidéo : mobilité, durée, sommeil, protéines par repas =====
+S.sleep=S.sleep||{};
+const MOB={up:[["Rotations d'épaules","20 vers l'arrière, 20 vers l'avant"],["Cercles de bras","10 petits + 10 grands, chaque sens"],["Pompes lentes (ou contre un mur)","10, 3 s pour descendre"],["Face pull ou oiseau très léger","15 reps, pour réveiller l'arrière d'épaule"],["Rotations du buste","10 de chaque côté, bras écartés"]],
+ low:[["Rotations de hanches","10 de chaque côté"],["Squats au poids du corps","15, lents, bien profond"],["Fentes dynamiques","8 par jambe"],["Balancés de jambe","10 avant-arrière + 10 sur le côté, par jambe"],["Chat-vache (dos rond / dos creux)","10, à quatre pattes"]]};
+function mobKind(){const t=(P[L.di].t||"").toLowerCase();return/jambe|fessier|cardio/.test(t)?"low":"up"}
+function mobView(box){const L2=MOB[mobKind()];L.mobOk=L.mobOk||{};
+  box.innerHTML=top("mobilité")+`<div class="lm-body"><div class="anno">5 minutes avant de toucher une charge</div><h2>bouge d'abord.</h2>
+<p class="tipl" style="margin-top:14px">Échauffé et mobile, tu recrutes mieux tes muscles, tu es plus fort et tu ne te blesses pas. Coche au fur et à mesure.</p>
+<div style="margin:22px 0 6px;text-align:left">${L2.map((m,j)=>`<button class="mobi${L.mobOk[j]?" on":""}" data-a="mobk" data-j="${j}"><i>${L.mobOk[j]?"✓":j+1}</i><span><b>${esc(m[0])}</b><small>${esc(m[1])}</small></span></button>`).join("")}</div>
+<button class="big" data-a="mob">${Object.keys(L.mobOk).length>=L2.length?"c'est parti":"mobilité faite"}</button><div class="lm-row"><button data-a="mob">passer</button></div></div>`}
+function sleepCard(){const el=$("sleepc");if(!el)return;const h=new Date().getHours(),v=S.sleep[TD];
+  if(v==null&&h>=15){el.innerHTML="";return}
+  const avg=(()=>{const a=[];for(let k=0;k<7;k++){const d=new Date();d.setDate(d.getDate()-k);const x=S.sleep[dk(d)];if(x!=null)a.push(x)}return a.length?a.reduce((p,q)=>p+q,0)/a.length:null})();
+  const msg=v==null?"":v<6?"Nuit courte : garde tes charges d'habitude, pas de record aujourd'hui, et couche-toi plus tôt ce soir.":v<7?"Un peu juste. Ça passe, mais vise 8 h cette nuit : c'est là que le muscle grossit.":"Parfait : c'est pendant la nuit que ton muscle se construit.";
+  el.innerHTML=`<div class="panel sleep"><h3>${v==null?"tu as dormi combien ?":"sommeil · "+fr(v)+" h"} <span class="anno">${avg!=null?"moy. 7 j : "+fr(avg.toFixed(1))+" h":"le vrai game changer"}</span></h3>
+<div class="slp">${[5,6,7,8,9].map(n=>`<button data-sl="${n}" aria-pressed="${v===n}">${n===5?"≤ 5":n===9?"9 +":n} h</button>`).join("")}</div>${msg?`<p class="tipl" style="text-align:left;margin:12px 0 0;font-size:14px">${msg}</p>`:""}</div>`}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-sl]");if(!b)return;S.sleep[TD]=+b.dataset.sl;save();sleepCard()});
+function blockWeek(){const ks=Object.keys(S.lstart||{}).sort();if(!ks.length)return 1;return Math.floor((new Date(TD)-new Date(ks[0]))/(7*864e5))+1}
+
 function warmView(box,i){const w=defKg(i),a=Math.max(20,Math.round(w*.5/2.5)*2.5),b=Math.max(20,Math.round(w*.75/2.5)*2.5);
   box.innerHTML=top("échauffement")+`<div class="lm-body"><div class="anno">avant de charger</div><h2>échauffement.</h2>
 <p class="tipl" style="margin-top:14px"><b style="color:var(--ink);font-weight:400">${esc(low(nm(i)))}</b> : ta première vraie série est à ${fr(w)} kg. Deux séries légères avant, pour préparer les articulations et répéter le bon geste.</p>
@@ -1154,6 +1191,8 @@ function sumView(box){const d=lday(),x=P[L.di].x;let sets=0,reps=0,vol=0,ko=0;co
   const feel=S.feel[d];
   box.innerHTML=top("bilan")+`<div class="lm-body sum" style="justify-content:flex-start;padding-top:28px"><div class="anno">${low(P[L.di].d)} · ${esc(low(P[L.di].t))}</div><h2>${recs.length?"nouveau record.":ko?"séance faite.":"séance parfaite."}</h2>
 <div class="kpis"><div class="kpi k"><b>${elapsed().split(":")[0]}<small style="display:inline;font-size:14px"> min</small></b><small>durée</small></div><div class="kpi"><b>${sets}</b><small>séries · ${reps} reps</small></div><div class="kpi"><b>${vol>=1000?fr((vol/1000).toFixed(1))+" t":Math.round(vol)+" kg"}</b><small>volume soulevé</small></div></div>
+${(()=>{const m=elMin();return m>=90?`<p class="tipl" style="text-align:left;margin-left:0">${m} min : c'est long. Une bonne séance tient en 1 h à 1 h 30 : plus d'intensité, moins de temps, et tu récupères mieux.</p>`:""})()}
+<p class="tipl" style="text-align:left;margin-left:0">Semaine ${blockWeek()} de ton programme : garde les mêmes exercices 8 à 12 semaines. Ce qui doit monter, ce sont les charges, pas le nombre d'exos.</p>
 <div class="h">la prochaine fois</div><ul>${lines.join("")||'<li><div>aucune série notée</div><span></span></li>'}</ul>
 ${ko?`<p class="tipl" style="text-align:left;margin-left:0">${ko} série${ko>1?"s":""} ratée${ko>1?"s":""} : normal en progressant. Dors bien et mange assez de protéines ce soir, c'est là que tu récupères.</p>`:""}
 ${strFor(L.di,d).length?`<div class="h">étirements</div><div class="lm-row" style="margin-top:8px"><button data-a="sredo">${S.stretch[d]?"faits ✓ · les refaire":"pas faits · les faire maintenant"}</button></div>`:""}
@@ -1166,6 +1205,8 @@ $("lmin").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!
   if(a==="kg"){L.cur.kg=Math.max(0,Math.round((L.cur.kg+ +b.dataset.d)*10)/10);L.adj[p.i]=L.cur.kg;return lmRender()}
   if(a==="r"){L.cur.r=Math.max(0,L.cur.r+ +b.dataset.d);return lmRender()}
   if(a==="warm"){L.warm[p.i]=true;return lmRender()}
+  if(a==="mob"){L.mob=true;return lmRender()}
+  if(a==="mobk"){const j=+b.dataset.j;L.mobOk=L.mobOk||{};if(L.mobOk[j])delete L.mobOk[j];else L.mobOk[j]=1;return lmRender()}
   if(a==="ok"){const f=info(P[L.di].x[p.i]);const ok=L.cur.r>=(f.min||1);const r=logSet(ok);if(!ok)return failSheet(r);return afterSet(r)}
   if(a==="fail"){const r=logSet(false);return failSheet(r)}
   if(a==="swap"){const d=lday();S.swap[d]=S.swap[d]||{};if(S.swap[d][p.i])delete S.swap[d][p.i];else S.swap[d][p.i]=ALT[P[L.di].x[p.i][0]]||"Variante libre";save();L.cur={};return lmRender()}
@@ -1297,7 +1338,14 @@ lui:[
 ["manger assez","Pour prendre du muscle, il faut manger un peu plus que ce que tu dépenses. Si ton poids ne bouge pas du tout pendant 3 semaines, ajoute une collation (banane + skyr, par exemple)."],
 ["les abdos","Ils se voient quand il y a peu de gras sur le ventre : ça se joue surtout dans l'assiette. Entraîne-les avec de la charge (crunch poulie), 2 à 3 fois par semaine."],
 ["progression","Note tes charges à chaque séance. Quand tu fais le haut de la fourchette sur toutes les séries, ajoute un pas de charge. Ne teste ton max que toutes les 6 à 8 semaines."],
-["sommeil","7 à 8 h. C'est là que le muscle se construit. Une semaine de mauvais sommeil se voit directement sur tes charges."]]};
+["sommeil","Vise 8 h. C'est le vrai game changer : quelqu'un qui dort et récupère bien progresse beaucoup plus vite. Note tes heures chaque matin sur l'écran séance. Une semaine de mauvais sommeil se voit directement sur tes charges, et l'alcool en soirée te déshydrate et te fatigue."],
+["durée des séances","1 h à 1 h 30 maximum. En faire plus, ce n'est pas faire mieux : tu fatigues ton corps et tu risques la blessure. Le chrono de la séance passe en orange à 75 min et en rouge à 90 min."],
+["les bases d'abord","Reste sur des mouvements simples et polyarticulaires (développé, rowing, tirage, squat) et garde le même programme 8 à 12 semaines. Les techniques compliquées vues sur les réseaux, c'est pour ceux qui s'entraînent depuis des années."],
+["l'exécution","Descente lente (3 s), 1 s de contraction en haut, et pense au muscle qui travaille : c'est la connexion cerveau-muscle. Un mouvement propre avec moins de charge fait plus de muscle qu'un mouvement bâclé."],
+["échauffement et mobilité","5 minutes de mobilité avant chaque séance (l'appli te les propose), puis 2 séries légères sur le premier exercice. Une blessure, c'est 2-3 semaines perdues."],
+["compléments","Pas indispensables. Utiles : un shaker de whey si tu n'atteins pas tes protéines, des oméga-3 (on en manque souvent), de la vitamine D en hiver, et la créatine à partir de fin janvier. Le reste, c'est du marketing. Pas besoin de ceinture ni de genouillères non plus."],
+["régularité","La discipline bat la motivation : séance à heure fixe (21 h), même quand tu n'as pas envie. Une semaine allégée vaut mieux qu'un arrêt complet. Ne te compare pas aux autres : la génétique n'est pas la même pour tous, et c'est un marathon, pas un sprint."]]};
+
 {const tp=TIPS[WHO||"lui"];$("tips").innerHTML=tp.map(([h,t])=>`<div class="panel"><h3>${esc(h)}</h3><p class="tipl" style="text-align:left;margin:0">${esc(t)}</p></div>`).join("")}
 try{$("wake").value=S.wake||PL[0][0]}catch(e){}
 $("wake").addEventListener("change",e=>{S.wake=e.target.value||null;save();drawW();flash("réveil "+(S.wake||PL[0][0]).replace(":","h"))});
@@ -1329,7 +1377,7 @@ function rRender(){
   else m=`Protéines OK. Il te reste ${R1(kl)} kcal${h>=21?" : une collation avant de dormir":""}.`;
   $("rmsg").textContent=m;
   const L=(S.food[TD]||[]);$("rcount").textContent=L.length?L.length+" repas":"";
-  $("rlog").innerHTML=L.length?L.map((x,i)=>`<div class="meal"><div class="mh"><b>${esc(x.n)}</b><span>${esc(x.t)} · ${R1(x.kcal)} kcal</span></div><p>${R1(x.p)} g prot · ${R1(x.c)} g gluc · ${R1(x.f)} g lip${x.items&&x.items.length>1?" — "+esc(x.items.map(y=>y.n+" "+R1(y.g)+" g").join(", ")):""}</p><button class="del" data-e="${i}" style="color:var(--ink);margin-right:14px">modifier</button><button class="del" data-i="${i}">supprimer</button></div>`).join(""):`<p class="tipl" style="margin:0;text-align:left">Rien pour l'instant.</p>`;
+  $("rlog").innerHTML=L.length?L.map((x,i)=>`<div class="meal"><div class="mh"><b>${esc(x.n)} <i class="pb ${x.p>=25?"ok":"lo"}">${x.p>=25?"protéines ✓":"peu de protéines"}</i></b><span>${esc(x.t)} · ${R1(x.kcal)} kcal</span></div><p>${R1(x.p)} g prot · ${R1(x.c)} g gluc · ${R1(x.f)} g lip${x.items&&x.items.length>1?" — "+esc(x.items.map(y=>y.n+" "+R1(y.g)+" g").join(", ")):""}</p><button class="del" data-e="${i}" style="color:var(--ink);margin-right:14px">modifier</button><button class="del" data-i="${i}">supprimer</button></div>`).join(""):`<p class="tipl" style="margin:0;text-align:left">Rien pour l'instant.</p>`;
   const seen=new Set(),rec=[];
   Object.keys(S.food).sort().reverse().forEach(k=>(S.food[k]||[]).slice().reverse().forEach(x=>{if(!seen.has(x.n)&&rec.length<10){seen.add(x.n);rec.push(x)}}));
   $("rrec").innerHTML=rec.length?rec.map((x,i)=>`<button data-r="${i}">${esc(x.n)}<small>${R1(x.kcal)} kcal</small></button>`).join(""):`<span class="tipl" style="margin:0;font-size:13px;color:var(--soft)">Tes repas apparaîtront ici pour les remettre en un geste.</span>`;

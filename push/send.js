@@ -17,6 +17,7 @@ const R = {
     ["20:30", "seance", "", 0, [1, 2, 3, 4, 5, 6]],
     ["22:15", "water", "après la séance", 2500, null],
     ["22:40", "prot", "", 0, null],
+    ["23:15", "dodo", "", 0, null],
     ["09:30", "poids", "", 0, [6]],
     ["19:00", "backup", "", 0, [0]],
   ],
@@ -29,6 +30,7 @@ const R = {
     ["18:00", "water", "avant le volley ou la gym", 1750, null],
     ["20:00", "water", "dîner", 2000, null],
     ["20:30", "prot", "", 0, null],
+    ["23:00", "dodo", "", 0, null],
     ["08:05", "poids", "", 0, [1]],
     ["19:00", "backup", "", 0, [0]],
   ],
@@ -55,6 +57,7 @@ for (const who of Object.keys(R)) {
     const msg = kind === "test" ? { title: "séance.", body: "Test : les notifications marchent 💪", url: "./" }
       : kind === "crea" ? { kind, tag: "crea", url: "./?v=repas", title: "💊 c'est le moment de la créatine", body: "Tes bases sont posées : commence la créatine monohydrate, 3 à 5 g par jour. Préviens Claude pour mettre l'ajustement des calories en pause 4 semaines." }
       : kind === "seance" ? { kind, tag: "seance", url: "./", motiv: MOTIV[new Date().getDate() % MOTIV.length], title: "💪 ta séance", body: "Ouvre l'appli pour voir ta séance." }
+      : kind === "dodo" ? { kind, tag: "dodo", url: "./", title: "🌙 au lit dans 30 min", body: who === "elle" ? "Range le téléphone : 8 h de sommeil, c'est ce qui fait fondre le gras et récupérer tes muscles." : "Couché vers 23 h 45, debout 7 h 45 : 8 h de sommeil. C'est cette nuit que ton muscle grossit." }
       : kind === "prot" ? { kind, tag: "prot", url: "./?v=repas", title: "🥩 tes protéines", body: "Ouvre l'appli pour voir ce qu'il te manque." }
       : kind === "poids" ? { kind, tag: "poids", url: "./?v=repas", title: "⚖️ pesée de la semaine", body: "À jeun, après les toilettes, avant de boire. Note-le dans repas." }
       : kind === "backup" ? { kind, tag: "backup", url: "./?v=backup", title: "💾 sauvegarde du dimanche", body: "Touche ici puis « sauvegarder » : 10 secondes et tu ne perds jamais rien." }
