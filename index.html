@@ -347,7 +347,8 @@ nav.tabs button[aria-current=page]{background:var(--ink);color:var(--bg);font-si
 .in .row{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
 .in .row button{width:48px;height:48px;border-radius:50%;background:var(--bg);font-size:22px;color:var(--ink);flex:none}
 .in .row button:active{transform:scale(.9)}
-.in b{font-weight:300;font-size:40px;color:var(--ink);letter-spacing:-.07em;line-height:1;font-variant-numeric:tabular-nums}
+.in b,.numin{font-weight:300;font-size:40px;color:var(--ink);letter-spacing:-.07em;line-height:1;font-variant-numeric:tabular-nums}
+.numin{width:100%;min-width:0;flex:1;text-align:center;background:none;border:0;padding:0;font-family:inherit;outline:none;border-radius:12px}.numin:focus{background:var(--bg)}
 .in .plate{font-size:11px;color:var(--soft);margin-top:6px;min-height:14px}
 .lm .prev{font-size:13px;color:var(--soft);margin-top:14px}
 .lm .prev .anno{font-size:13px}
@@ -458,6 +459,13 @@ button:active,.ract:active,.add:active{transform:scale(.94)}
 .sleep{margin-top:14px}
 .pb{font-style:normal;font-size:11px;border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px;white-space:nowrap}
 .pb.ok{background:color-mix(in srgb,#30c46c 18%,transparent);color:#1f9d55}.pb.lo{background:color-mix(in srgb,#ff9f0a 20%,transparent);color:#c77700}
+.itr{display:flex;align-items:center;gap:6px}.itn{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--line);background:none;font:inherit;font-size:15px;color:var(--ink);padding:4px 0}.itn:focus{outline:none;border-bottom-color:var(--red)}.itx{flex:none;width:30px;height:30px;min-height:30px;border-radius:50%;background:var(--s1);color:var(--soft);font-size:12px;padding:0}
+.anim{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 4px;text-align:left}.anf{background:var(--s1);border-radius:20px;padding:8px 10px 10px}.anf svg{width:100%;display:block}
+.anf p{margin:4px 0 0;font-size:11.5px;color:var(--soft);line-height:1.35}.anf p b{display:block;color:var(--ink);font-weight:500;font-size:12.5px}.anf.bad p b{color:var(--red)}
+.fl,.fl2,.ft,.fa{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}.ft{stroke-width:9}.fl2{stroke:var(--soft)}.fh{fill:var(--ink)}.fw{fill:var(--soft)}.fc{stroke:var(--soft);stroke-width:1.5}
+.fp{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:2;fill:none}.fb{fill:color-mix(in srgb,var(--ink) 18%,transparent)}.fb2{stroke:color-mix(in srgb,var(--ink) 18%,transparent);stroke-width:6;stroke-linecap:round}
+.anf.bad .fl,.anf.bad .ft,.anf.bad .fa{stroke:color-mix(in srgb,var(--ink) 55%,var(--bg))}.anf.bad .fh{fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
+.tech .anim{margin-top:10px}
 .rstage{text-align:center;padding:6px 0 4px}
 .rstage small{font-size:13px;color:var(--soft)}
 .rnum{font-weight:300;font-size:clamp(54px,16vw,72px);color:var(--ink);letter-spacing:-.075em;line-height:1;margin-top:16px}
@@ -650,8 +658,96 @@ const TECH=[
 [/planche|gainage/,["Coudes sous les épaules, corps droit de la tête aux talons.","Serre les fesses et rentre le nombril.","Ni fesses en l'air, ni dos creusé.","Respire normalement pendant tout le temps."]],
 [/shrug/,["Debout, haltères le long du corps.","Monte les épaules droit vers les oreilles.","Tiens 1 s en haut.","Pas de rotation des épaules, juste haut-bas."]],
 [/pull-over/,["Allongé, un haltère tenu à deux mains au-dessus de la poitrine, bras presque tendus.","Descends l'haltère derrière la tête en arc de cercle.","Arrête-toi quand tu sens l'étirement du dos et des pecs.","Remonte au-dessus de la poitrine."]]];
+// ===== mannequin animé : le bon geste / l'erreur =====
+// pose : hx,hy hanche ; tor (0 = vers le haut, + = vers l'avant/droite) ; ua,fa bras/avant-bras et th,sn cuisse/tibia (0 = vers le bas, + = vers l'avant)
+const SEG={t:34,u:17,f:16,th:22,sn:22};
+const P0={hx:80,hy:72,tor:0,ua:0,fa:0,th:0,sn:0,th2:null,sn2:null,ft:0,hd:0};
+const pz=o=>Object.assign({},P0,o);
+// props : sol, banc plat, banc incliné, chaise, poulie haute, barre de dips
+const MV={
+ bench:{prop:"bench",w:"bar",hi:["tor"],good:[pz({hx:100,hy:78,tor:-90,ua:180,fa:180,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:100,fa:225,th:60,sn:0})],
+   bad:[pz({hx:100,hy:78,tor:-90,ua:180,fa:180,th:60,sn:0}),pz({hx:100,hy:68,tor:-80,ua:95,fa:228,th:75,sn:-5})],ok:"omoplates serrées, fesses sur le banc, descente lente jusqu'aux pecs",ko:"fesses qui décollent, barre qui rebondit"},
+ incline:{prop:"incline",w:"db",hi:["tor"],good:[pz({hx:96,hy:84,tor:-50,ua:150,fa:180,th:80,sn:0}),pz({hx:96,hy:84,tor:-50,ua:70,fa:200,th:80,sn:0})],
+   bad:[pz({hx:96,hy:84,tor:-50,ua:150,fa:180,th:80,sn:0}),pz({hx:96,hy:80,tor:-35,ua:110,fa:160,th:90,sn:0})],ok:"dos collé au banc, descente profonde et lente",ko:"dos qui se décolle, demi-mouvement"},
+ pushup:{prop:"floor",w:"",hi:["tor"],good:[pz({hx:74,hy:92,tor:-78,ua:0,fa:0,th:62,sn:62}),pz({hx:74,hy:101,tor:-84,ua:115,fa:-27,th:68,sn:68})],
+   bad:[pz({hx:74,hy:92,tor:-78,ua:0,fa:0,th:62,sn:62}),pz({hx:74,hy:108,tor:-68,ua:95,fa:-20,th:48,sn:68})],ok:"corps gainé, droit de la tête aux talons",ko:"ventre qui tombe, dos creusé"},
+ dips:{prop:"dips",w:"",hi:["tor","ua"],good:[pz({hx:80,hy:62,tor:12,ua:-5,fa:0,th:10,sn:-40}),pz({hx:80,hy:78,tor:22,ua:-70,fa:5,th:10,sn:-40})],
+   bad:[pz({hx:80,hy:62,tor:12,ua:-5,fa:0,th:10,sn:-40}),pz({hx:80,hy:90,tor:30,ua:-110,fa:10,th:10,sn:-40})],ok:"descends jusqu'à 90° aux coudes",ko:"trop bas : les épaules souffrent"},
+ fly:{prop:"bench",w:"db",hi:["tor"],good:[pz({hx:100,hy:78,tor:-90,ua:180,fa:180,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:105,fa:125,th:60,sn:0})],
+   bad:[pz({hx:100,hy:78,tor:-90,ua:180,fa:180,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:100,fa:220,th:60,sn:0})],ok:"bras presque tendus, grand arc de cercle",ko:"coudes qui plient : ça devient un développé"},
+ row:{prop:"bench_row",w:"db",hi:["tor"],good:[pz({hx:58,hy:68,tor:80,ua:-5,fa:0,th:-8,sn:0}),pz({hx:58,hy:68,tor:80,ua:-65,fa:5,th:-8,sn:0})],
+   bad:[pz({hx:58,hy:68,tor:80,ua:-5,fa:0,th:-8,sn:0}),pz({hx:58,hy:66,tor:45,ua:-25,fa:95,th:-8,sn:0})],ok:"dos plat, coude tiré vers la hanche",ko:"buste qui se relève, on tire avec le bras"},
+ pulldown:{prop:"seat_high",w:"bar",hi:["tor"],good:[pz({hx:80,hy:82,tor:-8,ua:165,fa:180,th:90,sn:0}),pz({hx:80,hy:82,tor:-12,ua:30,fa:165,th:90,sn:0})],
+   bad:[pz({hx:80,hy:82,tor:-8,ua:165,fa:180,th:90,sn:0}),pz({hx:80,hy:82,tor:-45,ua:60,fa:150,th:90,sn:0})],ok:"buste presque droit, coudes vers les hanches",ko:"on se jette en arrière pour tirer"},
+ curl:{prop:"floor",w:"db",hi:["ua"],good:[pz({ua:0,fa:0}),pz({ua:5,fa:150})],
+   bad:[pz({ua:0,fa:0}),pz({tor:-15,ua:45,fa:170})],ok:"coude collé au corps, il ne bouge pas",ko:"élan avec le dos, coude qui avance"},
+ pushdown:{prop:"cable",w:"rope",hi:["ua"],good:[pz({ua:0,fa:110}),pz({ua:0,fa:0})],
+   bad:[pz({ua:0,fa:110}),pz({tor:25,ua:40,fa:20})],ok:"coudes fixes, seuls les avant-bras bougent",ko:"on se penche et les coudes partent"},
+ overhead:{prop:"floor",w:"db",hi:["ua"],good:[pz({ua:175,fa:180}),pz({ua:175,fa:20})],
+   bad:[pz({ua:175,fa:180}),pz({tor:-15,ua:130,fa:40})],ok:"coudes vers le plafond, descente derrière la tête",ko:"coudes qui s'écartent, dos cambré"},
+ skull:{prop:"bench",w:"db",hi:["ua"],good:[pz({hx:100,hy:78,tor:-90,ua:170,fa:170,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:170,fa:40,th:60,sn:0})],
+   bad:[pz({hx:100,hy:78,tor:-90,ua:170,fa:170,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:110,fa:60,th:60,sn:0})],ok:"seuls les coudes plient",ko:"les bras bougent : ça devient un pull-over"},
+ press:{prop:"chair",w:"db",hi:["ua"],good:[pz({hx:80,hy:84,ua:40,fa:180,th:90,sn:0}),pz({hx:80,hy:84,ua:175,fa:180,th:90,sn:0})],
+   bad:[pz({hx:80,hy:84,ua:40,fa:180,th:90,sn:0}),pz({hx:80,hy:84,tor:-25,ua:160,fa:175,th:90,sn:0})],ok:"dos droit, abdos serrés",ko:"dos cambré en arrière"},
+ lateral:{prop:"floor",w:"db",front:1,hi:["ua"],good:[pz({ua:8,fa:8}),pz({ua:88,fa:92})],
+   bad:[pz({ua:8,fa:8}),pz({ua:125,fa:140,hd:-8,sh:5})],ok:"jusqu'à l'horizontale, descente lente",ko:"élan et bras trop hauts : les trapèzes prennent le relais"},
+ rear:{prop:"floor",w:"db",hi:["ua"],good:[pz({hy:70,tor:75,ua:0,fa:0,th:-10,sn:10}),pz({hy:70,tor:75,ua:-80,fa:-80,th:-10,sn:10})],
+   bad:[pz({hy:70,tor:75,ua:0,fa:0,th:-10,sn:10}),pz({hy:68,tor:35,ua:-50,fa:20,th:-10,sn:10})],ok:"buste penché, bras qui s'ouvrent sur les côtés",ko:"buste qui se relève, on tire comme un rowing"},
+ shrug:{prop:"floor",w:"db",hi:["tor"],good:[pz({ua:0,fa:0}),pz({hy:68,ua:0,fa:0,th:0})],bad:[pz({ua:0,fa:0}),pz({tor:10,ua:0,fa:0})],ok:"épaules qui montent droit vers les oreilles",ko:"rotation des épaules, ça ne sert à rien"},
+ squat:{prop:"floor",w:"db_chest",hi:["th"],good:[pz({ua:20,fa:150}),pz({hx:66,hy:96,tor:30,ua:40,fa:170,th:95,sn:25})],
+   bad:[pz({ua:20,fa:150}),pz({hx:70,hy:86,tor:65,ua:60,fa:180,th:65,sn:15})],ok:"poitrine haute, cuisses au moins parallèles au sol",ko:"dos penché, demi-squat"},
+ lunge:{prop:"bench_back",w:"db",hi:["th"],good:[pz({hx:78,hy:70,th:20,sn:0,th2:-40,sn2:-95}),pz({hx:76,hy:88,tor:8,th:85,sn:5,th2:-15,sn2:-95})],
+   bad:[pz({hx:78,hy:70,th:20,sn:0,th2:-40,sn2:-95}),pz({hx:84,hy:86,tor:35,th:75,sn:45,th2:-20,sn2:-95})],ok:"descente droite, genou avant au-dessus du pied",ko:"buste qui tombe, genou très en avant"},
+ hinge:{prop:"floor",w:"db",hi:["th"],good:[pz({ua:0,fa:0,th:-3,sn:3}),pz({hx:70,hy:74,tor:78,ua:-75,fa:-75,th:-12,sn:6})],
+   bad:[pz({ua:0,fa:0,th:-3,sn:3}),pz({hx:74,hy:90,tor:60,ua:-50,fa:-50,th:70,sn:20,hd:30})],ok:"fesses loin en arrière, dos plat, jambes presque tendues",ko:"dos rond et genoux qui plient : ça devient un squat"},
+ calf:{prop:"step",w:"db",hi:["sn"],good:[pz({hy:72,ft:-15}),pz({hy:64,ft:30})],bad:[pz({hy:72,ft:0}),pz({hy:69,ft:10})],ok:"talon bien bas, puis le plus haut possible",ko:"petits rebonds, demi-amplitude"},
+ crunch:{prop:"floor",w:"",hi:["tor"],good:[pz({hx:88,hy:104,tor:-88,ua:-150,fa:-120,th:130,sn:30}),pz({hx:88,hy:104,tor:-55,ua:-120,fa:-90,th:130,sn:30})],
+   bad:[pz({hx:88,hy:104,tor:-88,ua:-150,fa:-120,th:130,sn:30}),pz({hx:88,hy:104,tor:-15,ua:-40,fa:-10,th:130,sn:30,hd:35})],ok:"on enroule juste le haut du dos",ko:"on remonte tout le buste en tirant sur la nuque"},
+ legraise:{prop:"floor",w:"",hi:["tor"],good:[pz({hx:80,hy:104,tor:-90,ua:88,fa:88,th:95,sn:95}),pz({hx:80,hy:102,tor:-90,ua:88,fa:88,th:175,sn:175})],
+   bad:[pz({hx:80,hy:104,tor:-90,ua:88,fa:88,th:95,sn:95}),pz({hx:80,hy:98,tor:-75,ua:88,fa:88,th:150,sn:150})],ok:"bas du dos collé au sol",ko:"dos qui décolle, élan"},
+ plank:{prop:"floor",w:"",hi:["tor"],good:[pz({hx:76,hy:100,tor:-80,ua:0,fa:-90,th:66,sn:66}),pz({hx:76,hy:99,tor:-80,ua:0,fa:-90,th:66,sn:66})],
+   bad:[pz({hx:76,hy:100,tor:-80,ua:0,fa:-90,th:66,sn:66}),pz({hx:76,hy:107,tor:-68,ua:-10,fa:-90,th:52,sn:70})],ok:"corps aligné, fesses serrées",ko:"ventre qui tombe, dos creusé"},
+ pullover:{prop:"bench",w:"db",hi:["tor"],good:[pz({hx:100,hy:78,tor:-90,ua:175,fa:175,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:260,fa:255,th:60,sn:0})],
+   bad:[pz({hx:100,hy:78,tor:-90,ua:175,fa:175,th:60,sn:0}),pz({hx:100,hy:78,tor:-90,ua:230,fa:150,th:60,sn:0})],ok:"bras presque tendus, étirement derrière la tête",ko:"coudes qui plient beaucoup"},
+ glute:{prop:"floor",w:"",hi:["th"],good:[pz({hx:80,hy:104,tor:-90,ua:88,fa:88,th:120,sn:10}),pz({hx:80,hy:92,tor:-72,ua:88,fa:88,th:100,sn:10})],
+   bad:[pz({hx:80,hy:104,tor:-90,ua:88,fa:88,th:120,sn:10}),pz({hx:80,hy:86,tor:-60,ua:88,fa:88,th:95,sn:10,hd:-20})],ok:"monte les hanches et serre les fesses 1 s",ko:"dos trop cambré : ce sont les lombaires qui travaillent"}};
+function mvOf(n){n=(n||"").toLowerCase();
+  const R=[[/incliné|pieds surélevés/,"incline"],[/pompes/,"pushup"],[/dips/,"dips"],[/écartés/,"fly"],[/développé couché|développé haltères au sol/,"bench"],[/tirage|traction/,"pulldown"],[/pull-over/,"pullover"],
+   [/rowing|ouvertures/,"row"],[/oiseau|face pull/,"rear"],[/shrug/,"shrug"],[/élévations latérales|cercles/,"lateral"],[/développé épaules|presse au-dessus|militaire/,"press"],
+   [/curl/,"curl"],[/au-dessus de la tête/,"overhead"],[/barre au front/,"skull"],[/triceps|extension|kickback(?! élastique)/,"pushdown"],
+   [/roumain|soulevé/,"hinge"],[/bulgare|fente/,"lunge"],[/squat|presse/,"squat"],[/mollet/,"calf"],[/pont fessier|hip thrust|frog|kickback élastique|abduction/,"glute"],
+   [/relevés de jambes|dead bug/,"legraise"],[/crunch/,"crunch"],[/planche|gainage/,"plank"]];
+  const r=R.find(x=>x[0].test(n));return r?r[1]:null}
+const D2R=Math.PI/180,up=(a,l)=>[Math.sin(a*D2R)*l,-Math.cos(a*D2R)*l],dn=(a,l)=>[Math.sin(a*D2R)*l,Math.cos(a*D2R)*l];
+function frontSVG(p,mv,col){const hy=p.hy,sy=hy-SEG.t-(p.sh||0),hi=mv.hi.includes("ua")?` style="stroke:${col}"`:"";let o=`<path d="M80 ${hy}V${sy}" class="ft"/><circle cx="80" cy="${sy-9+(p.hd?2:0)}" r="7" class="fh"/><path d="M74 ${hy}L72 ${hy+44}M86 ${hy}L88 ${hy+44}" class="fl"/>`;
+  for(const s of[-1,1]){const x0=80+s*8,u=dn(p.ua,SEG.u),E=[x0+s*u[0],sy+u[1]],f=dn(p.fa,SEG.f),W=[E[0]+s*f[0],E[1]+f[1]];o+=`<path d="M${x0},${sy}L${E}" class="fa"${hi}/><path d="M${E}L${W}" class="fa"/><rect x="${W[0]-3}" y="${W[1]-6}" width="6" height="12" rx="2" class="fw"/>`}
+  return o}
+function figSVG(p,mv,col){if(mv.front)return frontSVG(p,mv,col);const H=[p.hx,p.hy],t=up(p.tor,SEG.t),S=[H[0]+t[0],H[1]+t[1]],hv=up(p.tor+(p.hd||0),9),Hd=[S[0]+hv[0],S[1]+hv[1]];
+  const u=dn(p.ua,SEG.u),E=[S[0]+u[0],S[1]+u[1]],f=dn(p.fa,SEG.f),W=[E[0]+f[0],E[1]+f[1]];
+  const th=dn(p.th,SEG.th),K=[H[0]+th[0],H[1]+th[1]],sn=dn(p.sn,SEG.sn),A=[K[0]+sn[0],K[1]+sn[1]];
+  const ft=up(90-(p.ft||0),8),F=[A[0]+ft[0],A[1]+ft[1]];
+  let leg2="";if(p.th2!=null){const a=dn(p.th2,SEG.th),K2=[H[0]+a[0],H[1]+a[1]],b=dn(p.sn2,SEG.sn),A2=[K2[0]+b[0],K2[1]+b[1]];leg2=`<path d="M${H}L${K2}L${A2}" class="fl2"/>`}
+  const hi=k=>mv.hi.includes(k)?` style="stroke:${col}"`:"";
+  let w="";if(mv.w==="db")w=`<rect x="${W[0]-6}" y="${W[1]-2.5}" width="12" height="5" rx="2" class="fw"/>`;
+  else if(mv.w==="bar")w=`<rect x="${W[0]-3}" y="${W[1]-9}" width="6" height="18" rx="2" class="fw"/>`;
+  else if(mv.w==="db_chest")w=`<rect x="${W[0]-4}" y="${W[1]-5}" width="8" height="10" rx="2" class="fw"/>`;
+  else if(mv.w==="rope")w=`<path d="M${W}L${W[0]-4},12" class="fc"/>`;
+  return`${leg2}<path d="M${H}L${K}L${A}L${F}" class="fl"${hi("th")}/><path d="M${H}L${S}" class="ft"${hi("tor")}/><circle cx="${Hd[0]}" cy="${Hd[1]}" r="7" class="fh"/><path d="M${S}L${E}" class="fa"${hi("ua")}/><path d="M${E}L${W}" class="fa"/>${w}${mv.hi.includes("sn")?`<path d="M${K}L${A}" class="fl" style="stroke:${col}"/>`:""}`}
+const PROPS={floor:`<path d="M10 117H150" class="fp"/>`,bench:`<path d="M10 117H150" class="fp"/><rect x="36" y="82" width="70" height="7" rx="3" class="fb"/><path d="M48 89V117M96 89V117" class="fp"/>`,
+ incline:`<path d="M10 117H150" class="fp"/><path d="M60 50L98 86" class="fb2"/><rect x="92" y="86" width="22" height="6" rx="3" class="fb"/><path d="M100 92V117" class="fp"/>`,
+ dips:`<path d="M10 117H150" class="fp"/><path d="M60 60H104M70 60V117M96 60V117" class="fp"/>`,bench_row:`<path d="M10 117H150" class="fp"/><rect x="74" y="78" width="60" height="7" rx="3" class="fb"/><path d="M84 85V117M126 85V117" class="fp"/>`,
+ seat_high:`<path d="M10 117H150" class="fp"/><rect x="66" y="84" width="34" height="6" rx="3" class="fb"/><path d="M83 90V117M118 6V117M100 8H124" class="fp"/>`,cable:`<path d="M10 117H150" class="fp"/><path d="M58 6V117M56 10H76" class="fp"/>`,
+ chair:`<path d="M10 117H150" class="fp"/><rect x="66" y="86" width="30" height="6" rx="3" class="fb"/><path d="M68 92V117M94 92V117M66 86V54" class="fp"/>`,step:`<path d="M10 117H150" class="fp"/><rect x="60" y="106" width="44" height="11" rx="2" class="fb"/>`,
+ bench_back:`<path d="M10 117H150" class="fp"/><rect x="28" y="92" width="30" height="6" rx="3" class="fb"/><path d="M34 98V117M52 98V117" class="fp"/>`};
+const ease=t=>.5-.5*Math.cos(Math.PI*2*t);
+function lerpPose(a,b,k){const o={};for(const x in a)o[x]=a[x]==null?null:a[x]+((b[x]==null?a[x]:b[x])-a[x])*k;return o}
+function animBlock(name){const k=mvOf(name);if(!k)return"";const mv=MV[k];
+  const fig=(which,col)=>`<div class="anf ${which}"><svg viewBox="0 0 160 122" data-mv="${k}" data-w="${which}" data-c="${col}" aria-hidden="true">${PROPS[mv.prop]||PROPS.floor}<g class="fig">${figSVG(mv[which][0],mv,col)}</g></svg><p><b>${which==="good"?"✓ comme ça":"✗ pas comme ça"}</b>${esc(which==="good"?mv.ok:mv.ko)}</p></div>`;
+  return`<div class="anim">${fig("good","var(--red)")}${fig("bad","#999")}</div>`}
+(function loop(){const t=performance.now()/2600%1,k=ease(t);document.querySelectorAll(".anim svg[data-mv]").forEach(s=>{if(!s.isConnected||!s.getClientRects().length)return;const mv=MV[s.dataset.mv],ps=mv[s.dataset.w],p=lerpPose(ps[0],ps[1],k);s.querySelector(".fig").innerHTML=figSVG(p,mv,s.dataset.c)});requestAnimationFrame(loop)})();
+
 function techOf(n){n=(n||"").toLowerCase();const t=TECH.find(x=>x[0].test(n));return t?t[1]:null}
-function techBlock(n,open){const t=techOf(n);if(!t)return"";return`<details class="tech"${open?" open":""}><summary>comment faire</summary><ol>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`}
+function techBlock(n,open,noAnim){const t=techOf(n);if(!t)return noAnim?"":animBlock(n);return`<details class="tech"${open?" open":""}><summary>comment faire</summary>${noAnim?"":animBlock(n)}<ol>${t.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details>`}
 
 const demo=n=>`<a class="demo" href="${yt(n)}" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M5 3.5v9l7.5-4.5z"/></svg>voir la démo</a>`;
 const dur=p=>Math.round(p.x.reduce((a,e)=>a+nsets(e[1])*(rest(e[2])+45),0)/60);
@@ -1100,19 +1196,19 @@ function lmRender(){
   const dots=Array.from({length:f.n},(_,j)=>{const z=lg[j];if(z)return`<span class="${z.sk?"sk":z.ok?"ok":"ko"}">${z.sk?"–":z.r}</span>`;return`<span class="${j===k?"cur":""}">${j+1}</span>`}).join("");
   const tgt=f.unit==="s"?f.min+" s":f.max?(f.min===f.max?f.min:f.min+"-"+f.max)+" reps":"max de reps";
   const lk=lastKg(name,lday());
-  const prev=kd==="kg"?(lk?`dernière fois ${fr(lk.v)} kg${lk.full?' · <span class="anno">tu as tout réussi → +${fr(stepOf(e))} kg</span>':""}`:"première fois sur cet exo : prends une charge où tu finis avec 1-2 reps en réserve"):(f.unit==="s"?"tiens la position, corps bien aligné":"compte proprement, amplitude complète");
+  const prev=kd==="kg"?(lk?`dernière fois ${fr(lk.v)} kg${lk.full?` · <span class="anno">tu as tout réussi → +${fr(stepOf(e))} kg</span>`:""}`:"première fois sur cet exo : prends une charge où tu finis avec 1-2 reps en réserve"):(f.unit==="s"?"tiens la position, corps bien aligné":"compte proprement, amplitude complète");
   const unitL=f.unit==="s"?"secondes":"reps";
   box.innerHTML=top(`exo <b>${i+1}</b>/${x.length}`)+`<div class="lm-body">
 <div class="anno">${String(i+1).padStart(2,"0")} / ${String(x.length).padStart(2,"0")}${name!==e[0]?" · remplacement":""}</div>
 <h2>${esc(low(name))}</h2>${(()=>{const b=bodyFor([name],true);return`<div class="lmb wb">${b.html}</div><p class="sbl" style="margin-top:6px">${b.label}${kd!=="sec"?`<br><span class="tempo">3 s en descente · 1 s serré en haut · pense au muscle en rouge</span>`:""}</p>`})()}
 <div class="dims"><span class="dim anno">${circ?"circuit · tour":"série"} ${k+1} sur ${f.n}</span><span class="dim anno">objectif ${tgt}${/bras|jambe/.test(e[1])?" / "+e[1].split("/")[1].trim():""}</span></div>
 <div class="lm-dots">${dots}</div>
-<div class="ins">${kd==="kg"?`<div class="in"><small>charge</small><div class="row"><button data-a="kg" data-d="${-stepOf(e)}" aria-label="Moins">−</button><b>${fr(L.cur.kg)}</b><button data-a="kg" data-d="${stepOf(e)}" aria-label="Plus">+</button></div><div class="plate">${isBar(name)?plates(L.cur.kg):"kg"}</div></div>`:""}
-<div class="in"><small>${unitL} faites</small><div class="row"><button data-a="r" data-d="${f.unit==="s"?-10:-1}" aria-label="Moins">−</button><b>${L.cur.r}</b><button data-a="r" data-d="${f.unit==="s"?10:1}" aria-label="Plus">+</button></div><div class="plate">${unitL}</div></div></div>
+<div class="ins">${kd==="kg"?`<div class="in"><small>charge</small><div class="row"><button data-a="kg" data-d="${-stepOf(e)}" aria-label="Moins">−</button><input class="numin" data-in="kg" type="text" inputmode="decimal" enterkeyhint="done" aria-label="charge en kg" value="${fr(L.cur.kg)}"><button data-a="kg" data-d="${stepOf(e)}" aria-label="Plus">+</button></div><div class="plate">${isBar(name)?plates(L.cur.kg):"kg"}</div></div>`:""}
+<div class="in"><small>${unitL} faites</small><div class="row"><button data-a="r" data-d="${f.unit==="s"?-10:-1}" aria-label="Moins">−</button><input class="numin" data-in="r" type="text" inputmode="numeric" enterkeyhint="done" aria-label="${unitL}" value="${L.cur.r}"><button data-a="r" data-d="${f.unit==="s"?10:1}" aria-label="Plus">+</button></div><div class="plate">${unitL}</div></div></div>
 <p class="prev">${prev}</p>
 ${kd==="sec"?`<button class="big" data-a="wgo">go · ${L.cur.r} s</button><div class="lm-row"><button data-a="ok">déjà fait, valider</button></div>`:`<button class="big" data-a="ok">série validée</button>`}
 <div class="lm-row"><button class="ko" data-a="fail">j'ai raté</button><button data-a="swap">${name!==e[0]?"exo d'origine":"remplacer l'exo"}</button>${demo(name).replace('class="demo"','class=""')}</div>
-<p class="tipl">${esc(e[3])}</p>${techBlock(name,false)}</div>`;
+<div class="anno" style="margin-top:24px;text-align:left">le bon geste</div>${animBlock(name)}<p class="tipl">${esc(e[3])}</p>${techBlock(name,false,true)}</div>`;
 }
 // ===== conseils vidéo : mobilité, durée, sommeil, protéines par repas =====
 S.sleep=S.sleep||{};
@@ -1200,6 +1296,10 @@ ${strFor(L.di,d).length?`<div class="h">étirements</div><div class="lm-row" sty
 ${feel==="facile"?'<p class="tipl" style="text-align:left;margin-left:0">Facile : la prochaine fois, monte la charge même là où tu as raté une rep.</p>':feel==="dur"?'<p class="tipl" style="text-align:left;margin-left:0">Dur : garde les mêmes charges la prochaine fois et vise une nuit de 8 h.</p>':""}
 <button class="big" data-a="finish">${S.fin[d]?"séance validée ✓":"valider la séance"}</button>
 <div class="lm-row"><button data-a="back">revenir aux séries</button></div></div>`}
+$("lmin").addEventListener("focusin",e=>{if(e.target.classList&&e.target.classList.contains("numin"))setTimeout(()=>e.target.select(),0)});
+$("lmin").addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.in)return;const v=parseFloat(String(t.value).replace(",","."));if(!isFinite(v)||v<0){lmRender();return}
+  if(t.dataset.in==="kg"){L.cur.kg=Math.round(v*100)/100;const p=pos();if(p)L.adj[p.i]=L.cur.kg}else L.cur.r=Math.round(v);clearTimeout(L.nt);L.nt=setTimeout(()=>{if(document.activeElement&&document.activeElement.classList.contains("numin"))return;lmRender()},300)});
+$("lmin").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("numin"))e.target.blur()});
 $("lmin").addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,p=pos();
   if(a==="close")return closeLive();
   if(a==="kg"){L.cur.kg=Math.max(0,Math.round((L.cur.kg+ +b.dataset.d)*10)/10);L.adj[p.i]=L.cur.kg;return lmRender()}
@@ -1359,7 +1459,7 @@ const NDEF={lui:{kcal:2500,p:150,c:310,f:75},elle:{kcal:1800,p:100,c:190,f:60}};
 const NT=()=>Object.assign({},NDEF[WHO||"lui"],S.nut||{});
 const MACS=[["p","protéines","pro"],["c","glucides",""],["f","lipides",""],["fib","fibres",""]];
 const R1=n=>Math.round(n||0);
-let RD=null,RIMG=null;
+let RD=null,RIMG=null,RKEEP=null;
 function mealName(h){return h<10.5?"petit-déj":h<14.5?"déjeuner":h<17.5?"goûter":h<22?"dîner":"collation"}
 function dayTot(k){const t={kcal:0,p:0,c:0,f:0,fib:0};(S.food[k]||[]).forEach(m=>{for(const x in t)t[x]+=m[x]||0});return t}
 function rRender(){
@@ -1395,7 +1495,9 @@ function rShow(){
   rOpen(`${RIMG?`<img class="rphoto" src="${RIMG}" alt="">`:""}<h3>${esc(RD.plat||"ton repas")}</h3>
   <p style="margin:6px 0 4px">Ajuste les grammes si besoin, tout se recalcule.${RD.confiance==="basse"?" <b style=\"color:var(--red);font-weight:400\">Estimation incertaine : vérifie les quantités.</b>":""}</p>
   <div class="rtot"><div><b>${R1(t.kcal)}</b><small>kcal</small></div><div><b>${R1(t.p)} g</b><small>protéines</small></div><div><b>${R1(t.c)} g</b><small>glucides</small></div><div><b>${R1(t.f)} g</b><small>lipides</small></div></div>
-  ${RD.items.map((y,i)=>`<div class="it"><div><b>${esc(y.n)}</b><small>${R1(y.kcal)} kcal · ${R1(y.p)} g prot</small></div><div class="step"><button data-d="-10" data-j="${i}" aria-label="moins">−</button><input data-j="${i}" type="number" inputmode="numeric" value="${R1(y.g)}"><span class="unit">${/\(en %\)|portion en %/.test(y.n)?"%":"g"}</span><button data-d="10" data-j="${i}" aria-label="plus">+</button></div></div>`).join("")}
+  ${RD.items.map((y,i)=>`<div class="it"><div><div class="itr"><input class="itn" data-jn="${i}" value="${esc(y.n)}" placeholder="nom de l'aliment" aria-label="nom de l'aliment"><button class="itx" data-del="${i}" aria-label="supprimer">✕</button></div><small>${y.nw?"valeurs calculées après « recalculer »":R1(y.kcal)+" kcal · "+R1(y.p)+" g prot"}</small></div><div class="step"><button data-d="-10" data-j="${i}" aria-label="moins">−</button><input data-j="${i}" type="number" inputmode="numeric" value="${R1(y.g)}"><span class="unit">${/\(en %\)|portion en %/.test(y.n)?"%":"g"}</span><button data-d="10" data-j="${i}" aria-label="plus">+</button></div></div>`).join("")}
+  <button class="rbtn alt" id="radd" style="margin-top:12px">+ ajouter un aliment</button>
+  ${RD.dirty?`<button class="rbtn" id="rre" style="background:var(--red)">recalculer avec l'IA</button><p style="font-size:12.5px;margin:6px 0 0">Tu as changé un nom ou ajouté un aliment : l'IA recalcule les valeurs avec ta liste exacte.</p>`:""}
   ${RD.conseil?`<p style="margin:14px 0 0;font-size:14px;color:var(--ink2)">${esc(RD.conseil)}</p>`:""}
   <button class="rbtn" id="rok">${RD.edit!=null?"enregistrer":"ajouter · "+mealName(new Date().getHours()+new Date().getMinutes()/60)}</button><button class="rbtn alt" id="rno">annuler</button>`);
 }
@@ -1407,7 +1509,14 @@ $("rsin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   if(b.id==="rgo")return rAsk(null,$("rq").value);
   if(b.id==="rmok"){const v=id=>Number($(id).value)||0;const n=$("rm-n").value.trim()||"repas";rAdd({n,kcal:v("rm-k"),p:v("rm-p"),c:v("rm-c"),f:v("rm-f"),fib:0});return rClose()}
   if(b.dataset.d){const i=+b.dataset.j;rScale(i,RD.items[i].g+Number(b.dataset.d));rShow()}});
-$("rsin").addEventListener("change",e=>{const x=e.target;if(x.dataset&&x.dataset.j!==undefined&&RD){rScale(+x.dataset.j,Number(x.value)||0);rShow()}});
+$("rsin").addEventListener("change",e=>{const x=e.target;if(x.dataset&&x.dataset.j!==undefined&&RD){rScale(+x.dataset.j,Number(x.value)||0);rShow()}
+  if(x.dataset&&x.dataset.jn!==undefined&&RD){const y=RD.items[+x.dataset.jn];const v=x.value.trim();if(y&&v&&v!==y.n){y.n=v;RD.dirty=true;const st=$("rsin").scrollTop;rShow();$("rsin").scrollTop=st}}});
+$("rsin").addEventListener("focusin",e=>{const x=e.target;if(x.matches&&x.matches('.it .step input'))setTimeout(()=>x.select(),0)});
+$("rsin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!RD)return;
+  if(b.dataset.del!=null){RD.items.splice(+b.dataset.del,1);const st=$("rsin").scrollTop;rShow();$("rsin").scrollTop=st;return}
+  if(b.id==="radd"){RD.items.push({n:"",g:100,kcal:0,p:0,c:0,f:0,fib:0,nw:1});RD.dirty=true;const st=$("rsin").scrollTop;rShow();$("rsin").scrollTop=st+80;setTimeout(()=>{const ins=$("rsin").querySelectorAll(".itn");ins[ins.length-1].focus()},50);return}
+  if(b.id==="rre"){const it=RD.items.filter(y=>y.n.trim());if(!it.length)return;RKEEP={edit:RD.edit,edk:RD.edk};
+    const t="Les aliments sont EXACTEMENT ceux-ci, n'en ajoute pas et n'en retire pas, garde ces noms et ces poids : "+it.map(y=>R1(y.g)+" g de "+y.n).join(" ; ")+".";return rAsk(RIMG,t)}});
 $("rlog").addEventListener("click",e=>{const b=e.target.closest(".del");if(!b)return;
   if(b.dataset.e!=null){const x=S.food[TD][+b.dataset.e];if(!x)return;
     const full=x.items&&x.items.length&&x.items.every(y=>y.kcal!=null);
@@ -1435,7 +1544,7 @@ async function rAsk(img,txt){
       const j=await r.json(),t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||"").join("");
       const o=JSON.parse(t);
       if(!o.items||!o.items.length){return rOpen(`<h3>${esc(o.plat||"rien trouvé")}</h3><p>Je ne vois pas de nourriture. Réessaie, ou écris ce que tu as mangé.</p><button class="rbtn alt" id="rno">fermer</button>`)}
-      RD={plat:o.plat,confiance:o.confiance,conseil:o.conseil,items:o.items.map(y=>({n:y.nom,g:y.grammes,kcal:y.kcal,p:y.proteines,c:y.glucides,f:y.lipides,fib:y.fibres}))};
+      RD={plat:o.plat,confiance:o.confiance,conseil:o.conseil,items:o.items.map(y=>({n:y.nom,g:y.grammes,kcal:y.kcal,p:y.proteines,c:y.glucides,f:y.lipides,fib:y.fibres}))};if(RKEEP){Object.assign(RD,RKEEP);RKEEP=null}
       $("rnote").value="";return rShow();
     }catch(x){err=String(x&&x.message||x)}
   }
