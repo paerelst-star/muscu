@@ -178,7 +178,7 @@ main{max-width:520px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top))
   <div class="sec" style="margin-top:20px"><span>ajout libre</span></div>
   <div class="adds" id="adds" style="margin-top:0"></div>
   <button class="undo" id="undo">annuler le dernier</button>
-  <div class="panel"><h3>7 derniers jours <span class="anno">1 point = 250 ml</span></h3><div class="dotweek" id="wweek"></div></div>
+  <div class="panel"><h3>7 derniers jours <span class="anno">touche un jour pour le modifier</span></h3><div class="dotweek" id="wweek"></div></div>
   <div class="panel"><h3>aujourd'hui</h3><ul class="log" id="wlog"></ul></div>
 </section>
 
@@ -466,6 +466,7 @@ button:active,.ract:active,.add:active{transform:scale(.94)}
 .fp{stroke:color-mix(in srgb,var(--ink) 22%,transparent);stroke-width:2;fill:none}.fb{fill:color-mix(in srgb,var(--ink) 18%,transparent)}.fb2{stroke:color-mix(in srgb,var(--ink) 18%,transparent);stroke-width:6;stroke-linecap:round}
 .anf.bad .fl,.anf.bad .ft,.anf.bad .fa{stroke:color-mix(in srgb,var(--ink) 55%,var(--bg))}.anf.bad .fh{fill:color-mix(in srgb,var(--ink) 55%,var(--bg))}
 .tech .anim{margin-top:10px}
+.dc[data-wday]{cursor:pointer;border-radius:14px;transition:background .2s}.dc[data-wday]:active{background:var(--s2)}
 .rstage{text-align:center;padding:6px 0 4px}
 .rstage small{font-size:13px;color:var(--soft)}
 .rnum{font-weight:300;font-size:clamp(54px,16vw,72px);color:var(--ink);letter-spacing:-.075em;line-height:1;margin-top:16px}
@@ -1039,7 +1040,7 @@ function drawW(){
   $("wlog").innerHTML=log.length?log.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li>+ ${e.ml} ml<span>${esc(e.t)}<button class="wx" data-wi="${i}" aria-label="supprimer ${e.ml} ml">✕</button></span></li>`).join(""):'<p class="empty">rien encore aujourd\'hui.</p>';
   let h="";for(let k=6;k>=0;k--){const d=new Date(now);d.setDate(d.getDate()-k);const v=wt2(dk(d)),n=Math.min(Math.round(v/250),14);
     let col="";for(let j=13;j>=0;j--)col+=`<i class="${j<n?"on":""}${j===7?" g":""}"></i>`;
-    h+=`<div class="dc${k===0?" td":""}">${col}<small>${d.toLocaleDateString("fr-FR",{weekday:"narrow"}).toLowerCase()}</small></div>`}
+    h+=`<div class="dc${k===0?" td":""}" data-wday="${dk(d)}" role="button" tabindex="0" aria-label="modifier l'eau du ${d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric"})}">${col}<small>${d.toLocaleDateString("fr-FR",{weekday:"narrow"}).toLowerCase()}</small></div>`}
   $("wweek").innerHTML=h;
   drawPlan();
 }
@@ -1048,6 +1049,17 @@ $("adds").addEventListener("click",e=>{const b=e.target.closest(".add");if(!b)re
   snack("+ "+ml+" ml ajoutés",()=>{const i=L0.lastIndexOf(L0.slice().reverse().find(z=>z.ml===ml));if(i>-1){L0.splice(i,1);save();drawW();week()}})});
 $("wlog").addEventListener("click",e=>{const b=e.target.closest(".wx");if(!b)return;const i=+b.dataset.wi,L0=S.w[TD]||[],it=L0[i];if(!it)return;const li=b.closest("li");li.classList.add("out");
   setTimeout(()=>{const k=L0.indexOf(it);if(k>-1){L0.splice(k,1);save();drawW();week()}},260);snack("− "+it.ml+" ml supprimés",()=>{L0.push(it);save();drawW();week()})});
+
+// ----- modifier l'eau d'un jour passé -----
+function wDay(d){const L0=S.w[d]=S.w[d]||[],tot=L0.reduce((a,e)=>a+e.ml,0),lab=new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const st=$("rsin").scrollTop;rOpen(`<h3>${esc(lab)}</h3><p style="font-size:15px">${fr((tot/1000).toFixed(2))} l ce jour-là. Ajoute ce que tu as oublié, ou supprime une erreur.</p>
+  <div class="adds" style="margin:14px 0 6px">${[150,250,500,750].map(ml=>`<button class="add" data-wadd="${ml}" data-wd="${d}"><b>+${ml}</b><small>ml</small></button>`).join("")}</div>
+  <ul class="log">${L0.length?L0.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li>+ ${e.ml} ml<span>${esc(e.t||"")}<button class="wx" data-wdel="${i}" data-wd="${d}" aria-label="supprimer ${e.ml} ml">✕</button></span></li>`).join(""):'<p class="empty">rien noté ce jour-là.</p>'}</ul>
+  <button class="rbtn alt" id="rno">fermer</button>`);$("rsin").scrollTop=st}
+$("wweek").addEventListener("click",e=>{const c=e.target.closest("[data-wday]");if(c)wDay(c.dataset.wday)});
+$("rsin").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.wadd){const d=b.dataset.wd;(S.w[d]=S.w[d]||[]).push({ml:+b.dataset.wadd,t:"ajouté après"});save();drawW();week();wDay(d);flash("+"+b.dataset.wadd+" ml")}
+  else if(b.dataset.wdel!=null){const d=b.dataset.wd;(S.w[d]||[]).splice(+b.dataset.wdel,1);save();drawW();week();wDay(d)}});
 $("undo").addEventListener("click",()=>{const it=(S.w[TD]||[]).pop();save();drawW();week();if(it)snack("− "+it.ml+" ml annulés",()=>{S.w[TD].push(it);save();drawW();week()})});
 
 /* semaine */
